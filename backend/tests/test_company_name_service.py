@@ -2,7 +2,6 @@
 Tests for CompanyNameService.
 """
 
-import pytest
 from unittest.mock import patch, mock_open
 import json
 from services.company_name_service import CompanyNameService

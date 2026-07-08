@@ -10,9 +10,8 @@ Deprecation Notice:
 """
 
 import logging
-from flask import Blueprint, redirect, url_for, request, jsonify
+from flask import Blueprint, redirect, url_for, request
 from functools import wraps
-from constants import HTTP_OK
 
 logger = logging.getLogger(__name__)
 

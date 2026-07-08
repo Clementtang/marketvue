@@ -2,9 +2,7 @@
 Tests for StockDataTransformer service.
 """
 
-import pytest
 import pandas as pd
-from datetime import datetime
 from services.stock_data_transformer import StockDataTransformer
 
 

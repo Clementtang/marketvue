@@ -8,10 +8,9 @@ Tests cover:
 """
 
 import pytest
-from unittest.mock import patch, MagicMock
-import json
+from unittest.mock import MagicMock
 
-from routes.news_routes import set_news_service, get_news_service
+from routes.news_routes import set_news_service
 
 
 class TestNewsEndpoint:

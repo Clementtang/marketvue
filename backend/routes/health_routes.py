@@ -7,7 +7,6 @@ Provides comprehensive health check endpoints for monitoring:
 - Dependency status (cache, external services)
 """
 
-import os
 import sys
 import time
 from datetime import datetime

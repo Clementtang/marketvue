@@ -3,8 +3,6 @@ Tests for API versioning and legacy route backward compatibility.
 """
 
 import pytest
-from flask import Flask
-from unittest.mock import patch, MagicMock
 from app import create_app
 
 

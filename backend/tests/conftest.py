@@ -4,7 +4,7 @@ Pytest configuration and shared fixtures for MarketVue backend tests
 import pytest
 import sys
 import os
-from unittest.mock import Mock, MagicMock
+from unittest.mock import MagicMock
 import pandas as pd
 
 # Add parent directory to path for imports

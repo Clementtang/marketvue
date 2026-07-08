@@ -8,9 +8,7 @@ Tests cover:
 - CORS headers
 - Input validation
 """
-import pytest
 from unittest.mock import patch, MagicMock
-import json
 
 
 class TestStockDataEndpoint:

@@ -5,9 +5,8 @@ Provides structured logging with automatic inclusion of request_id,
 client IP, and endpoint information.
 """
 import logging
-import json
 from datetime import datetime
-from typing import Optional, Any, Dict
+from typing import Optional, Dict
 from flask import request, has_request_context
 
 from .request_context import get_request_id, get_client_ip

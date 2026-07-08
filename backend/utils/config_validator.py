@@ -4,9 +4,8 @@ Configuration validation utilities.
 Validates application configuration at startup to catch
 misconfigurations early.
 """
-import os
 import logging
-from typing import List, Optional
+from typing import List
 from urllib.parse import urlparse
 
 logger = logging.getLogger(__name__)
