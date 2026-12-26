@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.1] - 2026-12-27
+
+### Security
+
+- **Backend dependency patches** — requests 2.31.0 → 2.32.5 (CVE-2024-35195, CVE-2024-47081), gunicorn 21.2.0 → 23.0.0 (CVE-2024-1135, CVE-2024-6827), Flask-Cors 4.0.0 → 6.0.5 (CVE-2024-1681, CVE-2024-6221, CVE-2024-6839, CVE-2024-6844, CVE-2024-6866). No application code changes required
+- **Frontend dependency patches** — in-range `npm audit fix` applied to `package-lock.json`, including the runtime dependency axios and its transitive form-data; the rest are mostly development tooling
+
+### Technical
+
+- Refreshed browserslist / caniuse-lite data
+- `package-lock.json` version field realigned with `package.json`
+
 ## [1.22.0] - 2026-06-14
 
 ### Added
