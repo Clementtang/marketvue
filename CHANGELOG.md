@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.2] - 2026-12-27
+
+### Security
+
+- **Backend dependency patches** — certifi 2025.10.5 → 2026.10.18, curl_cffi 0.13.0 → 0.15.0, Flask 3.0.0 → 3.1.3, idna 3.11 → 3.15, lxml 6.0.2 → 6.1.0, marshmallow 3.20.1 → 3.26.2, protobuf 6.33.0 → 6.33.5, Pygments 2.19.2 → 2.20.0, python-dotenv 1.0.0 → 1.2.2, requests 2.32.5 → 2.33.0, soupsieve 2.8 → 2.10.0, urllib3 2.5.0 → 2.8.0, Werkzeug 3.0.1 → 3.1.9. No application code changes required
+- **Frontend runtime dependency patches** — axios 1.18.1 → 1.22.0, es-toolkit 1.40.0 → 1.53.1, follow-redirects 1.16.0 → 1.16.2 (`package-lock.json` only). `npm audit --omit=dev` now reports 0 vulnerabilities
+
+### Changed
+
+- **Backend Docker base image** — `python:3.9-slim` → `python:3.11-slim`; the patched packages require Python 3.10+, and 3.11 matches production
+
+### Known Limitations
+
+- soupsieve stays on 2.10.0 because 3.0.2+ requires Python 3.11.5 and production is pinned to 3.11.0; the application does not use its CSS selector features
+
 ## [1.22.1] - 2026-12-27
 
 ### Security
