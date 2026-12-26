@@ -177,7 +177,7 @@ Chart continues to show 1 month of data
 - OS: macOS 14.0
 - Browser: Chrome 120
 - Node: 18.17.0
-- Python: 3.11.0
+- Python: 3.11.18
 ```
 
 ### Feature Requests

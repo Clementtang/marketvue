@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.3] - 2026-12-27
+
+### Security
+
+- **Backend dependency patches** — soupsieve 2.10.0 → 4.0, pytest 8.4.2 → 9.0.3. No application code changes required
+- **Development tooling patches** — in-range updates in `package-lock.json`, including vite 7.3.6 → 7.3.8, vitest 4.1.10 → 4.1.12, typescript-eslint 8.54.0 → 8.77.0, cross-spawn 7.0.6 → 7.1.2 and undici 7.28.0 → 7.30.5. Frontend runtime packages are unchanged
+- `npm audit`, `pip-audit` and `osv-scanner` all report 0 known vulnerabilities as of this release
+
+### Changed
+
+- **Production Python** — 3.11.0 → 3.11.18 in `render.yaml`; soupsieve 3.0.2+ requires Python 3.11.5 or later
+- **GitHub Actions** — checkout, setup-python, setup-node, upload-artifact and codecov-action updated to v7, replacing versions built on the deprecated Node.js 20 runtime
+
+### Removed
+
+- **happy-dom** — unused development dependency; tests run on jsdom
+
 ## [1.22.2] - 2026-12-27
 
 ### Security

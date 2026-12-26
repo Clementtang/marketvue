@@ -1,7 +1,7 @@
 # MarketVue Backend API
 
 > **Version**: 1.9.1
-> **Python**: 3.11.0
+> **Python**: 3.11.18
 > **Flask**: 3.1.3
 
 Flask-based REST API for fetching multi-market stock data using yfinance. Built with **SOLID principles** and comprehensive testing (215 tests, 89.87% coverage).

@@ -44,7 +44,7 @@ In Render dashboard, add these environment variables:
 
 | Key               | Value                                                            |
 | ----------------- | ---------------------------------------------------------------- |
-| `PYTHON_VERSION`  | `3.11.0`                                                         |
+| `PYTHON_VERSION`  | `3.11.18`                                                        |
 | `FLASK_ENV`       | `production`                                                     |
 | `CORS_ORIGINS`    | `https://marketvue.vercel.app` (update after deploying frontend) |
 | `FINNHUB_API_KEY` | Your Finnhub API key (required for US stock news)                |
@@ -206,7 +206,7 @@ marketvue.vercel.app  →   marketvue-api.onrender.com
 
 | Key               | Value                                            |
 | ----------------- | ------------------------------------------------ |
-| `PYTHON_VERSION`  | `3.11.0`                                         |
+| `PYTHON_VERSION`  | `3.11.18`                                        |
 | `FLASK_ENV`       | `production`                                     |
 | `CORS_ORIGINS`    | `https://marketvue.vercel.app`（部署前端後更新） |
 | `FINNHUB_API_KEY` | 你的 Finnhub API key（美股新聞功能必要）         |
