@@ -1,5 +1,5 @@
 # Backend Dockerfile for MarketVue API
-# Python 3.9 with Flask and Gunicorn
+# Python 3.11 with Flask and Gunicorn
 
 FROM python:3.11-slim
 
