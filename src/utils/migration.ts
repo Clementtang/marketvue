@@ -71,10 +71,12 @@ export function migrateFromLegacyStorage(defaultListName: string): StockListStat
  * localStorage keys written by earlier versions that are no longer read.
  * As of v1.19.0 card arrangement is derived from the watchlist order, so the
  * separate persisted grid layout is obsolete and only takes up space.
+ * As of v1.22.11 the free hosting banner is gone, along with its dismiss flag.
  */
 const OBSOLETE_STORAGE_KEYS = [
   'dashboard-layout',
   'dashboard-layout-version',
+  'marketvue_banner_dismissed',
 ] as const;
 
 /**

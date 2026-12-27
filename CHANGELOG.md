@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.11] - 2026-12-27
+
+### Removed
+
+- **Free hosting banner** — the notice warning of a 30 to 60 second first load is gone. An external monitor keeps the backend awake, so it no longer described what visitors see
+
+### Fixed
+
+- **Window resizing** — the dashboard grid is laid out once after resizing stops instead of on every resize event
+
+### Documentation
+
+- README, ROADMAP and the monitoring documents now describe the keep-alive setup that is actually running
+
 ## [1.22.10] - 2026-12-27
 
 ### Fixed

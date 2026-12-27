@@ -7,7 +7,6 @@ import TimeRangeSelector from "./components/TimeRangeSelector";
 import DashboardGrid from "./components/DashboardGrid";
 import ControlPanel from "./components/ControlPanel";
 import ThemeSettings from "./components/ThemeSettings";
-import NotificationBanner from "./components/NotificationBanner";
 import Footer from "./components/Footer";
 import { useTranslation } from "./i18n/translations";
 import { TrendingUp } from "lucide-react";
@@ -82,8 +81,6 @@ function AppContent() {
             : "bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100"
         }`}
       >
-        <NotificationBanner t={t} />
-
         <header
           className={`shadow-sm ${
             visualTheme === "warm"

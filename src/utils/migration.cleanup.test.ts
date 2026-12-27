@@ -6,14 +6,16 @@ describe("cleanupObsoleteKeys", () => {
     localStorage.clear();
   });
 
-  it("removes obsolete grid-layout keys", () => {
+  it("removes obsolete keys", () => {
     localStorage.setItem("dashboard-layout", "[]");
     localStorage.setItem("dashboard-layout-version", "snapshot-v20-pagination");
+    localStorage.setItem("marketvue_banner_dismissed", "true");
 
     cleanupObsoleteKeys();
 
     expect(localStorage.getItem("dashboard-layout")).toBeNull();
     expect(localStorage.getItem("dashboard-layout-version")).toBeNull();
+    expect(localStorage.getItem("marketvue_banner_dismissed")).toBeNull();
   });
 
   it("leaves current keys untouched", () => {
