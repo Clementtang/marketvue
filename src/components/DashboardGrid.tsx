@@ -36,6 +36,9 @@ interface DashboardGridProps {
 const CARD_H = 1;
 // Columns in the desktop grid.
 const COLS = 3;
+// Wait before a full capture. Must outlast react-grid-layout's 200ms position
+// transition, otherwise cards are captured mid-move and overlap.
+const CAPTURE_SETTLE_MS = 350;
 // Fade-in and slide-up played when cards appear.
 const CARD_ENTRANCE = {
   from: { opacity: 0, transform: "translateY(20px)" },
@@ -178,8 +181,8 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
   // which disables chart entry animations and shows the caption):
   //   1. Await data for every stock so no card shows a loading skeleton.
   //   2. Render every stock on one page and wait for the browser to actually
-  //      paint (double rAF) plus a short margin for ResponsiveContainer to
-  //      measure newly-mounted charts.
+  //      paint (double rAF), then for cards to finish moving into place and
+  //      ResponsiveContainer to measure newly-mounted charts.
   const prepareFullCapture = useCallback(async () => {
     await Promise.allSettled(
       stocks.map((symbol) =>
@@ -192,10 +195,10 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
     );
     setIsCapturingAll(true);
     // Wait for React to commit and the browser to paint the newly rendered
-    // cards, then a short margin for chart containers to measure their size.
+    // cards, then for the position transition and chart sizing to finish.
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() =>
-        requestAnimationFrame(() => setTimeout(resolve, 150)),
+        requestAnimationFrame(() => setTimeout(resolve, CAPTURE_SETTLE_MS)),
       );
     });
   }, [stocks, startDate, endDate]);
