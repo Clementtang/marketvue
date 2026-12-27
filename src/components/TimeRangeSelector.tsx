@@ -1,17 +1,12 @@
 import { useState } from 'react';
 import { Calendar } from 'lucide-react';
-import { format, subMonths, subYears, subDays, startOfYear } from 'date-fns';
+import { format } from 'date-fns';
 import { useTranslation } from '../i18n/translations';
 import { useApp } from '../contexts/AppContext';
 import { useChart } from '../contexts/ChartContext';
 import { useVisualTheme } from '../contexts/VisualThemeContext';
 import { useToast } from '../contexts/ToastContext';
-
-export interface DateRange {
-  startDate: string;
-  endDate: string;
-  preset?: string;
-}
+import { DATE_PRESETS, getPresetDateRange, type DatePresetValue } from '../utils/dateRange';
 
 const TimeRangeSelector = () => {
   // Use Context
@@ -25,41 +20,8 @@ const TimeRangeSelector = () => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
-  const presets = [
-    { label: '1D', value: '1d', days: 1 },
-    { label: '5D', value: '5d', days: 5 },
-    { label: '1M', value: '1m', months: 1 },
-    { label: '3M', value: '3m', months: 3 },
-    { label: '6M', value: '6m', months: 6 },
-    { label: 'YTD', value: 'ytd', ytd: true },
-    { label: '1Y', value: '1y', years: 1 },
-    { label: '5Y', value: '5y', years: 5 },
-    { label: 'ALL', value: 'all', years: 50 }, // 50 years as "all available data"
-  ];
-
-  const handlePresetClick = (preset: typeof presets[0]) => {
-    const endDate = new Date();
-    let startDate: Date;
-
-    if (preset.ytd) {
-      startDate = startOfYear(endDate);
-    } else if (preset.days) {
-      startDate = subDays(endDate, preset.days);
-    } else if (preset.months) {
-      startDate = subMonths(endDate, preset.months);
-    } else if (preset.years) {
-      startDate = subYears(endDate, preset.years);
-    } else {
-      startDate = subMonths(endDate, 1);
-    }
-
-    const range: DateRange = {
-      startDate: format(startDate, 'yyyy-MM-dd'),
-      endDate: format(endDate, 'yyyy-MM-dd'),
-      preset: preset.value,
-    };
-
-    setDateRange(range);
+  const handlePresetClick = (preset: DatePresetValue) => {
+    setDateRange(getPresetDateRange(preset));
     setCustomMode(false);
   };
 
@@ -97,10 +59,10 @@ const TimeRangeSelector = () => {
 
       {/* Preset Buttons */}
       <div className="flex flex-wrap gap-2 mb-4">
-        {presets.map((preset) => (
+        {DATE_PRESETS.map((preset) => (
           <button
             key={preset.value}
-            onClick={() => handlePresetClick(preset)}
+            onClick={() => handlePresetClick(preset.value)}
             className={`px-4 py-2 font-medium transition-colors ${
               visualTheme === 'warm' ? 'rounded-2xl' : 'rounded-lg'
             } ${

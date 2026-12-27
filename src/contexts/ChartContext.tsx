@@ -1,12 +1,16 @@
 import {
   createContext,
   useContext,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
-import { format, subMonths } from "date-fns";
-import type { DateRange } from "../components/TimeRangeSelector";
 import { usePersistedState } from "../hooks/usePersistedState";
+import {
+  getPresetDateRange,
+  refreshDateRange,
+  type DateRange,
+} from "../utils/dateRange";
 
 interface ChartContextType {
   chartType: "line" | "candlestick";
@@ -44,11 +48,14 @@ export function ChartProvider({ children }: ChartProviderProps) {
     "chart-type",
     "line",
   );
-  const [dateRange, setDateRange] = usePersistedState<DateRange>("date-range", {
-    startDate: format(subMonths(new Date(), 1), "yyyy-MM-dd"),
-    endDate: format(new Date(), "yyyy-MM-dd"),
-    preset: "1m",
-  });
+  const [savedDateRange, setDateRange] = usePersistedState<DateRange>(
+    "date-range",
+    getPresetDateRange("1m"),
+  );
+  const dateRange = useMemo(
+    () => refreshDateRange(savedDateRange),
+    [savedDateRange],
+  );
 
   const itemsPerPage = 9; // 3x3 grid
 
