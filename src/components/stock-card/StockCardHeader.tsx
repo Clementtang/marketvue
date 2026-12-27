@@ -1,5 +1,6 @@
 import { memo, useMemo } from "react";
 import { AnimatedNumber } from "../common/AnimatedNumber";
+import { useChart } from "../../contexts/ChartContext";
 import type { StockData } from "../../types/stock";
 import type { Language } from "../../i18n/translations";
 import type { ColorTheme } from "../ColorThemeSelector";
@@ -21,6 +22,9 @@ const StockCardHeader = memo(function StockCardHeader({
   language,
   colorTheme,
 }: StockCardHeaderProps) {
+  // A screenshot must not catch the percentage while it is still counting up.
+  const { isExporting } = useChart();
+
   // Determine if this is a Taiwan or Japan stock (ends with .TW, .TWO, or .T)
   const isAsianStock = useMemo(() => {
     return (
@@ -137,6 +141,7 @@ const StockCardHeader = memo(function StockCardHeader({
                 decimals={2}
                 suffix="%"
                 duration={600}
+                animate={!isExporting}
               />
               )
             </span>

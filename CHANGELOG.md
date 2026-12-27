@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.9] - 2026-12-27
+
+### Fixed
+
+- **Wrong percentage in full-watchlist screenshots** — cards beyond the current page were captured while their change percentage was still counting up from 0, so the image showed a smaller number than the real one. Screenshots now always use the final value
+
 ## [1.22.8] - 2026-12-27
 
 ### Changed
