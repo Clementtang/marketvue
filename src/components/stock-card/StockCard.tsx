@@ -1,4 +1,4 @@
-import { memo, useMemo, useState, useCallback } from "react";
+import { memo, useState, useCallback } from "react";
 import { useApp } from "../../contexts/AppContext";
 import { useChart } from "../../contexts/ChartContext";
 import { useVisualTheme } from "../../contexts/VisualThemeContext";
@@ -61,13 +61,10 @@ const StockCard = memo(function StockCard({
     setIsNewsPanelOpen(false);
   }, []);
 
-  // Calculate price color based on last data point
-  const priceColor = useMemo(() => {
-    if (!stockData || stockData.data.length < 2) return colorTheme.up;
-    const lastClose = stockData.data[stockData.data.length - 1].close;
-    const prevClose = stockData.data[stockData.data.length - 2].close;
-    return lastClose >= prevClose ? colorTheme.up : colorTheme.down;
-  }, [stockData, colorTheme]);
+  // Follow the period change shown in the header, so the line never
+  // contradicts the number above it.
+  const priceColor =
+    (stockData?.change ?? 0) >= 0 ? colorTheme.up : colorTheme.down;
 
   // Loading state
   if (loading && !stockData) {
@@ -121,7 +118,7 @@ const StockCard = memo(function StockCard({
       <StockCardChart
         data={stockData.data}
         chartType={chartType}
-        colorTheme={colorTheme}
+        priceColor={priceColor}
         t={t}
         isVisible={true}
       />
