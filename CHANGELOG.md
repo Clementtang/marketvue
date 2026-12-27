@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.10] - 2026-12-27
+
+### Fixed
+
+- **Chart line color** — the price line and its legend now follow the change over the selected period, like the number in the card header. They used to compare only the last two data points, so a stock up 13% could be drawn in the down color
+- **Average volume cut off** — the average volume wrapped onto a second line and was clipped by the card, for nine-digit values on desktop and for every card on phones. The label and value are now shortened (for example "Avg Vol: 263.2M"), with the exact number shown on hover. Cards too narrow for the whole row, such as on tablets, hide the chart legend
+
 ## [1.22.9] - 2026-12-27
 
 ### Fixed

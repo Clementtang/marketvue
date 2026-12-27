@@ -9,7 +9,6 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import type { StockDataPoint } from "../../types/stock";
-import type { ColorTheme } from "../ColorThemeSelector";
 import type { Translations } from "../../i18n/translations";
 import { CHART_CONFIG } from "../../config/constants";
 import CandlestickChart from "../CandlestickChart";
@@ -20,7 +19,7 @@ import { useChart } from "../../contexts/ChartContext";
 interface StockCardChartProps {
   data: StockDataPoint[];
   chartType: "line" | "candlestick";
-  colorTheme: ColorTheme;
+  priceColor: string;
   t: Translations;
   isVisible: boolean;
 }
@@ -36,7 +35,7 @@ interface StockCardChartProps {
 const StockCardChart = memo(function StockCardChart({
   data,
   chartType,
-  colorTheme,
+  priceColor,
   t,
   isVisible,
 }: StockCardChartProps) {
@@ -49,14 +48,6 @@ const StockCardChart = memo(function StockCardChart({
   const { data: aggregatedData, interval } = useMemo(() => {
     return smartAggregateStockData(data);
   }, [data]);
-
-  // Memoized price color based on last data point
-  const priceColor = useMemo(() => {
-    if (aggregatedData.length < 2) return colorTheme.up;
-    const lastClose = aggregatedData[aggregatedData.length - 1].close;
-    const prevClose = aggregatedData[aggregatedData.length - 2].close;
-    return lastClose >= prevClose ? colorTheme.up : colorTheme.down;
-  }, [aggregatedData, colorTheme]);
 
   // Memoized tooltip render function (render prop, not a component)
   const renderTooltip = useCallback(
