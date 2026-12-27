@@ -12,6 +12,9 @@ export default defineConfig({
         // cached across deploys and loaded in parallel.
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined
+          // Dynamically imported; naming it here would pull it into `vendor`,
+          // which loads on every visit.
+          if (id.includes('modern-screenshot')) return undefined
           if (id.includes('recharts') || id.includes('d3-')) return 'recharts'
           if (id.includes('react-grid-layout') || id.includes('react-resizable'))
             return 'react-grid-layout'

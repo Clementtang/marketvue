@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.8] - 2026-12-27
+
+### Changed
+
+- **Screenshot library loads on demand** — `modern-screenshot` is downloaded the first time a screenshot is taken instead of on every visit, removing about 9 kB (gzip) from the initial load
+
 ## [1.22.7] - 2026-12-27
 
 ### Fixed

@@ -1,4 +1,3 @@
-import { domToPng } from 'modern-screenshot';
 import { logger } from './logger';
 
 /**
@@ -44,6 +43,8 @@ export async function captureElementToBlob(
     const isDarkMode = document.documentElement.classList.contains('dark');
     const backgroundColor = isDarkMode ? '#1f2937' : '#ffffff'; // gray-800 / white
 
+    // Loaded on demand: most visits never take a screenshot.
+    const { domToPng } = await import('modern-screenshot');
     const dataUrl = await domToPng(element, {
       scale,
       quality: 1,
