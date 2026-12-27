@@ -444,6 +444,9 @@ You may only see the wake-up delay if monitoring is interrupted or the service h
 # Frontend tests (201 tests)
 npm test
 
+# End-to-end tests (needs Chrome installed locally)
+npm run test:e2e
+
 # Backend tests (286 tests)
 cd backend && source venv/bin/activate
 python -m pytest tests/ -v
