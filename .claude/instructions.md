@@ -41,7 +41,7 @@
 - react-grid-layout 1.5.2（網格佈局）
 
 #### 後端
-- Flask 3.0.0 + Python 3.11.0
+- Flask 3.0.0 + Python 3.11.18
 - yfinance >=0.2.66（股票數據）
 - Flask-Caching 2.1.0（5 分鐘快取，634x 效能提升）
 - gunicorn 21.2.0（生產伺服器）
@@ -180,7 +180,7 @@ VITE_API_URL=http://localhost:5001  # 不要加 /api 後綴
 
 # 後端 backend/.env
 PORT=5001
-PYTHON_VERSION=3.11.0
+PYTHON_VERSION=3.11.18
 ```
 
 #### 快取策略
