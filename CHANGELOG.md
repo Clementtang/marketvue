@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.4] - 2026-12-27
+
+### Fixed
+
+- **Stale date range on return visits** — preset ranges (1D to ALL) were restored from localStorage with the dates saved when the preset was clicked, so the dashboard could keep showing old prices. Presets are now recalculated from today's date on load; custom ranges keep their saved dates
+
+### Technical
+
+- Date range presets and calculation moved from `TimeRangeSelector` to `src/utils/dateRange.ts`
+
 ## [1.22.3] - 2026-12-27
 
 ### Security
