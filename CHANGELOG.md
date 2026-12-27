@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.6] - 2026-12-27
+
+### Fixed
+
+- **List dialogs** — keyboard focus now stays inside the rename and delete list dialogs, and both are announced as dialogs by screen readers
+
+### Technical
+
+- Moving average calculation extracted to `src/utils/movingAverage.ts` and changed from O(n × period) to a sliding window
+- Added unit tests for batch stock fetching, stock list reducer, date aggregation, storage migration and moving averages
+- `react-resizable` declared as a direct dependency
+- Removed unused frontend exports and types, and unused backend imports
+- Claude project instructions aligned with the current setup
+
 ## [1.22.5] - 2026-12-27
 
 ### Fixed

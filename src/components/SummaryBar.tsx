@@ -15,7 +15,7 @@ interface SummaryBarProps {
   onExpand: () => void;
 }
 
-export function SummaryBar({
+function SummaryBar({
   listName,
   stocks,
   datePreset,

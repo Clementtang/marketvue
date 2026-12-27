@@ -4,7 +4,6 @@ Tests for enhanced health check routes.
 
 import pytest
 from flask import Flask
-from unittest.mock import patch, MagicMock
 from routes.health_routes import health_bp, get_cache_status, get_uptime
 from utils.cache import cache
 

@@ -2,19 +2,7 @@
 
 ## 📚 通用設定參考
 
-請先閱讀上層目錄的通用設定（適用於所有專案）：
-
-- **`../../.claude/character.md`** - 芙莉蓮角色設定
-  - 個性特質、語氣風格
-  - 使用 `say` 指令總結工作
-  - 雙語溝通原則
-
-- **`../../.claude/general-principles.md`** - 通用開發原則
-  - 文件完整性（CHANGELOG、README、註解）
-  - Git Commit 規範（Conventional Commits）
-  - 語意化版本控制（Semantic Versioning）
-  - 程式碼品質標準（TypeScript + Python）
-  - 測試、錯誤處理、效能優化原則
+全域規則（`~/.claude/rules/*.md`：角色設定、coding style、testing、security、tool usage）每個 session 自動載入，本檔不重複。派工與驗收制度見 `~/.claude/playbook/index.md`。
 
 ---
 
@@ -24,7 +12,7 @@
 
 - **專案名稱**：MarketVue
 - **描述**：即時多市場股票追蹤儀表板 / Real-time Multi-Market Stock Dashboard
-- **當前版本**：v1.4.0
+- **當前版本**：以 `package.json` 為準（本檔不記版本號，避免過時）
 - **授權**：MIT License
 - **儲存庫**：https://github.com/Clementtang/marketvue.git
 - **本地路徑**：`/Users/clementtang/marketvue`
@@ -33,26 +21,28 @@
 
 ### 技術棧
 
+版本號以 `package.json` / `backend/requirements.txt` 為準，本檔只記角色：
+
 #### 前端
-- React 19.1.1 + TypeScript + Vite 7.1.7
-- Tailwind CSS 4.1.15
-- Recharts 3.3.0（圖表）
-- axios 1.12.2（HTTP）
-- react-grid-layout 1.5.2（網格佈局）
+
+- React + TypeScript + Vite；Tailwind CSS v4
+- TanStack Query（伺服器狀態）+ axios（HTTP）
+- Recharts（圖表）、react-grid-layout（網格佈局）
 
 #### 後端
-- Flask 3.0.0 + Python 3.11.18
-- yfinance >=0.2.66（股票數據）
-- Flask-Caching 2.1.0（5 分鐘快取，634x 效能提升）
-- gunicorn 21.2.0（生產伺服器）
+
+- Flask + Python 3.11
+- yfinance（股票數據）、Flask-Caching（5 分鐘快取）、gunicorn（生產伺服器）
 
 #### 部署
+
 - **前端**：Vercel (https://marketvue.vercel.app)
 - **後端**：Render Free Tier - Singapore (https://marketvue-api.onrender.com)
   - ⚠️ 閒置 15 分鐘後睡眠，冷啟動需 30-60 秒
   - 前端已實作智能重試機制（503 錯誤特殊處理）
 
 ⚠️ **部署配置重要原則**：
+
 1. **永遠優先使用 MCP 確認狀態**：在修改任何部署相關配置前，必須先使用 MCP 工具檢查當前狀態
    - Vercel: `mcp__vercel__get_project`, `mcp__vercel__list_deployments`
    - Render: `mcp__render__get_service`, `mcp__render__list_services`
@@ -69,19 +59,21 @@
 ### 雙語支援要求 🌐
 
 **必須雙語**：
+
 - ✅ 所有 UI 文字（按鈕、標籤、標題）
 - ✅ 所有錯誤訊息
 - ✅ README.md (中文) + README_EN.md (英文)
 - ✅ CHANGELOG 主要用英文，可加中文說明
 
 **不需雙語**：
+
 - ❌ 程式碼註解（主要用英文）
 - ❌ Git commit 訊息（僅英文）
 - ❌ 內部 TODO 文件（用繁中）
 
 #### 新增翻譯流程
 
-**位置**：`src/i18n/translations.ts`（目前 92+ keys）
+**位置**：`src/i18n/translations.ts`
 
 ```typescript
 // 1. 新增 interface key
@@ -102,78 +94,17 @@ const translations = useTranslation(language);
 
 ### 專案結構
 
-```
-/Users/clementtang/marketvue/
-├── backend/                          # Flask 後端
-│   ├── app.py                        # 主應用
-│   ├── config.py                     # 設定
-│   ├── constants.py                  # 常數定義
-│   ├── requirements.txt              # Python 依賴
-│   ├── data/company_names.json       # 36+ 公司名稱對照
-│   ├── routes/stock_routes.py        # API 路由
-│   ├── schemas/stock_schemas.py      # 請求/回應 Schema
-│   ├── services/                     # SOLID 架構服務層
-│   │   ├── stock_service.py          # 協調器 (Facade + DI)
-│   │   ├── stock_data_fetcher.py     # 資料擷取
-│   │   ├── stock_data_transformer.py # 資料轉換
-│   │   ├── price_calculator.py       # 價格計算
-│   │   └── company_name_service.py   # 公司名稱服務
-│   ├── utils/
-│   │   ├── decorators.py             # 錯誤處理裝飾器
-│   │   └── error_handlers.py         # 錯誤處理器
-│   └── tests/                        # 後端測試 (73 tests, 87%+ coverage)
-│
-├── src/                              # React 前端
-│   ├── components/
-│   │   ├── stock-card/               # 股票卡片模組（拆分後）
-│   │   │   ├── StockCard.tsx         # 主組件
-│   │   │   ├── StockCardHeader.tsx   # 標題與價格
-│   │   │   ├── StockCardChart.tsx    # 股價圖表
-│   │   │   ├── StockVolumeChart.tsx  # 成交量圖表
-│   │   │   ├── StockCardFooter.tsx   # 底部資訊
-│   │   │   ├── StockCardLoading.tsx  # 載入狀態
-│   │   │   ├── StockCardError.tsx    # 錯誤狀態
-│   │   │   └── hooks/useStockData.ts # 資料擷取 Hook
-│   │   ├── common/
-│   │   │   └── Toast.tsx             # Toast 通知組件
-│   │   ├── StockManager.tsx          # 股票管理（最多 18 檔）
-│   │   ├── DashboardGrid.tsx         # 儀表板網格（6x3）
-│   │   ├── ErrorBoundary.tsx         # 錯誤邊界
-│   │   └── ...
-│   ├── contexts/                     # React Context
-│   │   ├── AppContext.tsx            # 應用設定（語言、主題）
-│   │   ├── ChartContext.tsx          # 圖表設定（日期、類型）
-│   │   └── ToastContext.tsx          # Toast 通知狀態
-│   ├── hooks/                        # Custom Hooks
-│   │   ├── useRetry.ts               # 重試邏輯（指數退避）
-│   │   └── index.ts
-│   ├── config/
-│   │   └── chartTheme.ts             # 統一主題配置
-│   ├── i18n/translations.ts          # 雙語翻譯 (92+ keys)
-│   └── App.tsx
-│
-├── docs/                             # 文件
-│   ├── API.md
-│   ├── ARCHITECTURE.md
-│   ├── DEPLOYMENT.md
-│   ├── security/                     # 安全文件
-│   └── work-log-*.md                 # 工作日誌
-│
-├── scripts/
-│   └── security-check.sh             # 安全檢查腳本
-│
-├── .claude/instructions.md           # 本檔案
-├── .todo/                            # 內部 TODO（不進 Git）
-├── vercel.json                       # Vercel 配置
-├── CHANGELOG.md
-├── README.md / README_EN.md
-├── ROADMAP.md
-└── package.json
-```
+目錄結構以實際 repo 為準（用 Glob/tree 查看，本檔不維護完整樹狀圖以免過時）。關鍵入口：
+
+- 後端：`backend/app.py`（主應用）、`backend/routes/`（API 路由，health 在 `health_routes.py`）、`backend/services/`（SOLID 服務層）、`backend/tests/`
+- 前端：`src/App.tsx`、`src/components/stock-card/`（股票卡片模組）、`src/contexts/`、`src/i18n/translations.ts`（雙語翻譯）
+- 文件：`docs/`（API/ARCHITECTURE/DEPLOYMENT_CONFIG）、`docs/project-history/work-logs/`（工作日誌）
+- 內部 TODO：`.todo/`（不進 Git）
 
 ### API 相關
 
 #### 環境變數
+
 ```bash
 # 前端 .env
 VITE_API_URL=http://localhost:5001  # 不要加 /api 後綴
@@ -184,6 +115,7 @@ PYTHON_VERSION=3.11.18
 ```
 
 #### 快取策略
+
 - **快取類型**：SimpleCache（記憶體）
 - **快取時間**：5 分鐘
 - **快取端點**：`/api/stock-data/<symbol>`, `/api/batch-stocks`
@@ -192,12 +124,14 @@ PYTHON_VERSION=3.11.18
 #### 錯誤處理與重試
 
 **503 錯誤（冷啟動）**：
+
 ```typescript
 // StockCard.tsx 智能重試邏輯
 const coldStartDelays = [5000, 10000, 15000]; // 5s, 10s, 15s
-errorMessage = language === 'zh-TW'
-  ? '服務可能正在啟動中（首次訪問需要 30-60 秒），請稍候...'
-  : 'Service may be starting up...';
+errorMessage =
+  language === "zh-TW"
+    ? "服務可能正在啟動中（首次訪問需要 30-60 秒），請稍候..."
+    : "Service may be starting up...";
 ```
 
 **其他錯誤**：指數退避、最多 3 次重試、30 秒 timeout
@@ -217,11 +151,13 @@ errorMessage = language === 'zh-TW'
 ### 功能開發流程
 
 #### Phase 1: 規劃
+
 1. 建立 TODO tracking 文件：`.todo/YYYYMMDD_feature_name.md`
 2. 設計方案（考慮雙語、效能、UX）
 3. 與使用者確認（使用 `AskUserQuestion`）
 
 #### Phase 2: 實作
+
 1. 使用 `TodoWrite` 建立追蹤清單
 2. 前端實作（TypeScript + React）
 3. 後端實作（Flask，如需要）
@@ -229,6 +165,7 @@ errorMessage = language === 'zh-TW'
 5. 測試
 
 #### Phase 3: 文件更新（順序重要！）
+
 ```
 1. CHANGELOG.md
    ## [版本號] - YYYY-MM-DD
@@ -248,6 +185,7 @@ errorMessage = language === 'zh-TW'
 ```
 
 #### Phase 4: Git Commit
+
 ```bash
 feat: <subject>
 
@@ -259,6 +197,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
 #### Phase 5: 總結
+
 ```bash
 say "工作完成了呢。[簡短描述完成的工作]"
 ```
@@ -266,16 +205,19 @@ say "工作完成了呢。[簡短描述完成的工作]"
 ### Bug 修復流程
 
 #### Phase 1: 診斷
+
 1. 重現問題
 2. 定位根本原因
 3. 記錄診斷過程（`.todo/YYYYMMDD_bugfix_description.md`）
 
 #### Phase 2: 修復
+
 1. 實作修復（最小化變更範圍）
 2. 測試修復
 3. 更新 CHANGELOG（`### Fixed` 章節）
 
 #### Phase 3: Git Commit
+
 ```bash
 fix: <subject>
 
@@ -291,6 +233,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### TODO 追蹤系統
 
 #### 6 維度分類
+
 1. **Phase**: P0（緊急）、P1（短期）、P2（中期）、P3（長期）
 2. **Category**: Feature、Enhancement、Bug Fix、Tech Debt、Documentation、Infrastructure
 3. **Effort**: S（1-4h）、M（1-3d）、L（1-2w）、XL（2+w）
@@ -299,27 +242,30 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 6. **Module**: Frontend、Backend、Infrastructure、Docs、Full-stack
 
 #### TODO 檔案位置
-- **任務清單**：`.todo/detailed-tasks.md`
-- **每日工作記錄**：`.todo/work-logs/YYYY-MM-DD.md`（繁體中文，12 個章節）
-- **專案記錄**：`.todo/YYYYMMDD_feature_name.md`
+
+- **任務清單**：`.todo/current-tasks.md`
+- **規劃文件**：`.todo/planning/`
+- **工作日誌**：`docs/project-history/work-logs/`（繁體中文）
 
 #### 使用 TodoWrite 工具
+
 ```typescript
 [
   {
-    "content": "實作功能",
-    "activeForm": "實作中：功能",
-    "status": "in_progress"  // 同時只能有一個 in_progress
+    content: "實作功能",
+    activeForm: "實作中：功能",
+    status: "in_progress", // 同時只能有一個 in_progress
   },
   {
-    "content": "更新文件",
-    "activeForm": "更新中：文件",
-    "status": "pending"
-  }
-]
+    content: "更新文件",
+    activeForm: "更新中：文件",
+    status: "pending",
+  },
+];
 ```
 
 **規則**：
+
 - 同時只能有一個 TODO 處於 `in_progress`
 - 完成一個任務後，立即標記為 `completed`
 - 開始新任務前，將其標記為 `in_progress`
@@ -327,6 +273,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### 測試檢查清單（手動）
 
 #### 前端測試
+
 - [ ] 新增/移除股票功能正常
 - [ ] 時間範圍切換正常
 - [ ] 圖表顯示正確
@@ -336,12 +283,14 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 - [ ] 重試機制正常運作
 
 #### 後端測試
+
 - [ ] API 端點正常回應
 - [ ] 快取機制運作
 - [ ] 錯誤處理正確
 - [ ] CORS 設定正確
 
 #### 跨瀏覽器測試
+
 - [ ] Chrome/Edge
 - [ ] Safari
 - [ ] Firefox
@@ -351,6 +300,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ⚠️ **在任何部署操作前，必須先用 MCP 確認當前狀態！**
 
 #### 前端（Vercel）
+
 1. **檢查狀態**：
    ```bash
    mcp__vercel__get_project(
@@ -369,6 +319,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 6. 檢查 https://marketvue.vercel.app
 
 #### 後端（Render）
+
 1. **檢查狀態**：
    ```bash
    mcp__render__get_service(serviceId="srv-d447klili9vc73dt8h1g")
@@ -379,11 +330,13 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 4. 手動部署（如需要）：Render Dashboard → Manual Deploy
 5. **驗證健康狀態**：
    ```bash
-   curl https://marketvue-api.onrender.com/api/health
+   curl https://marketvue-api.onrender.com/api/v1/health
+   # 注意：舊端點 /api/health 已 deprecated（health check 已移至 API v1，見 backend/routes/health_routes.py）
    # Expected: {"service":"marketvue-api","status":"healthy"}
    ```
 
 #### 部署配置詳情
+
 - 完整的部署配置和 IDs 記錄在：`docs/DEPLOYMENT_CONFIG.md`
 - MCP 命令參考和故障排除檢查清單也在該文件中
 
@@ -392,6 +345,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ## 📋 完成檢查清單
 
 ### 功能開發完成
+
 - [ ] 功能實作完成（型別安全、錯誤處理）
 - [ ] 所有 UI 文字有雙語翻譯
 - [ ] 錯誤訊息有雙語翻譯
@@ -405,6 +359,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 - [ ] TodoWrite 清單已更新
 
 ### Bug 修復完成
+
 - [ ] Bug 已修復
 - [ ] 問題根本原因已識別
 - [ ] 沒有引入新問題
@@ -418,11 +373,13 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ## 🔗 相關資源
 
 ### 開發規範與指南
-- **通用設定**：`../../.claude/character.md`, `../../.claude/general-principles.md`
+
+- **通用設定**：`~/.claude/rules/*.md`（自動載入）；派工制度 `~/.claude/playbook/index.md`
 - **版本號維護指南**：`.claude/versioning-guide.md` ⭐ 更新版本號前必讀
 - **專案文件**：`/Users/clementtang/marketvue/docs/`
 
 ### 專案文件
+
 - **開發藍圖**：`ROADMAP.md`
 - **貢獻指南**：`CONTRIBUTING.md`
 - **變更記錄**：`CHANGELOG.md`

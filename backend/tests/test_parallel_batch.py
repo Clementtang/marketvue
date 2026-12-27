@@ -9,9 +9,8 @@ This module tests the new parallel batch processing feature including:
 """
 
 import pytest
-from unittest.mock import Mock, patch, MagicMock
+from unittest.mock import patch
 from services.stock_service import StockService
-from datetime import datetime
 
 
 class TestParallelBatchFetching:

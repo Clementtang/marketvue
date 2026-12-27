@@ -37,22 +37,6 @@ export const CHART_CONFIG = {
 } as const;
 
 /**
- * Color Themes for Stock Price Display
- */
-export const COLOR_THEMES = {
-  WESTERN: {
-    name: "Western",
-    up: "#16a34a", // Green for price increase
-    down: "#dc2626", // Red for price decrease
-  },
-  ASIAN: {
-    name: "Asian",
-    up: "#dc2626", // Red for price increase
-    down: "#16a34a", // Green for price decrease
-  },
-} as const;
-
-/**
  * Moving Average Periods
  */
 export const MA_PERIODS = {

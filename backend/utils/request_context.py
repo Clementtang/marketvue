@@ -5,7 +5,6 @@ Provides request_id generation and storage for logging and debugging.
 """
 import uuid
 from flask import g, request
-from functools import wraps
 from typing import Optional
 
 

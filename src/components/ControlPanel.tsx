@@ -18,7 +18,7 @@ interface ControlPanelProps {
   children: ReactNode;
 }
 
-export function ControlPanel({ stocks, listName, datePreset, children }: ControlPanelProps) {
+function ControlPanel({ stocks, listName, datePreset, children }: ControlPanelProps) {
   const [isCollapsed, setIsCollapsed] = usePersistedState('control-panel-collapsed', false);
   const { visualTheme } = useVisualTheme();
   const { language } = useApp();

@@ -2,10 +2,9 @@
 Tests for enhanced logging utilities.
 """
 
-import pytest
 import logging
 from flask import Flask
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from utils.logger import (
     ContextualFormatter,

@@ -4,7 +4,7 @@ Tests for StockService batch operations
 Tests the batch stock data fetching functionality.
 """
 import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from services.stock_service import StockService
 
 

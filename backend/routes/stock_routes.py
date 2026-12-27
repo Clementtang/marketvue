@@ -1,5 +1,4 @@
-from flask import Blueprint, request, jsonify, current_app
-from marshmallow import ValidationError
+from flask import Blueprint, request, jsonify
 from services.stock_service import StockService
 from schemas.stock_schemas import (
     StockDataRequestSchema,

@@ -11,7 +11,7 @@ from utils.cache import cache
 from utils.cache_factory import get_cache_config
 from utils.error_handlers import register_error_handlers
 from utils.request_context import init_request_context
-from utils.logger import configure_logging, get_logger
+from utils.logger import configure_logging
 from utils.config_validator import validate_config
 from routes.stock_routes import stock_bp
 from routes.health_routes import health_bp

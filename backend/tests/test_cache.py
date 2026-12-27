@@ -7,11 +7,9 @@ This module tests the caching functionality including:
 - Cache hit/miss scenarios
 """
 
-import json
-import hashlib
 import pytest
-from unittest.mock import Mock, patch, MagicMock
-from flask import Flask, request, jsonify
+from unittest.mock import patch
+from flask import Flask, request
 from utils.cache import make_cache_key, cached_route, cache
 
 

@@ -11,7 +11,6 @@ Tests cover:
 
 import pytest
 from unittest.mock import patch, MagicMock
-import time
 
 from services.finnhub_news_fetcher import FinnhubNewsFetcher
 

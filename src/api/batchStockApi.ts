@@ -1,6 +1,7 @@
 import axios from "axios";
-import type { StockData, StockDataPoint } from "../types/stock";
-import { API_CONFIG, MA_PERIODS } from "../config/constants";
+import type { StockData } from "../types/stock";
+import { API_CONFIG } from "../config/constants";
+import { processStockData } from "../utils/movingAverage";
 import { logger } from "../utils/logger";
 
 /**
@@ -18,42 +19,6 @@ interface BatchStockResponse {
   }>;
   processing_time_ms: number;
 }
-
-/**
- * Calculate moving averages for stock data
- */
-const calculateMA = (
-  data: StockDataPoint[],
-  period: number,
-): StockDataPoint[] => {
-  return data.map((point, index) => {
-    if (index < period - 1) {
-      return { ...point };
-    }
-    const sum = data
-      .slice(index - period + 1, index + 1)
-      .reduce((acc, p) => acc + p.close, 0);
-    const ma = sum / period;
-    return {
-      ...point,
-      [`ma${period}`]: ma,
-    };
-  });
-};
-
-/**
- * Process individual stock data with moving averages
- */
-const processStockData = (stockData: StockData): StockData => {
-  let processedData = stockData.data || [];
-  processedData = calculateMA(processedData, MA_PERIODS.SHORT);
-  processedData = calculateMA(processedData, MA_PERIODS.LONG);
-
-  return {
-    ...stockData,
-    data: processedData,
-  };
-};
 
 /**
  * Fetch batch stock data using the parallel endpoint
