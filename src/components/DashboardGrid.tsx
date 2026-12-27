@@ -1,4 +1,11 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+  useMemo,
+  useRef,
+} from "react";
 import GridLayout from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
@@ -29,6 +36,11 @@ interface DashboardGridProps {
 const CARD_H = 1;
 // Columns in the desktop grid.
 const COLS = 3;
+// Fade-in and slide-up played when cards appear.
+const CARD_ENTRANCE = {
+  from: { opacity: 0, transform: "translateY(20px)" },
+  to: { opacity: 1, transform: "translateY(0px)" },
+};
 
 const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
   const { language } = useApp();
@@ -79,15 +91,29 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
     [displayStocks, cols],
   );
 
-  // Stagger animation for stock cards. Disabled during a full capture so the
+  // Stagger animation for stock cards. The function form keeps cards still on
+  // ordinary re-renders (theme switch, resize, chart type, drag); newly added
+  // cards fade in by themselves. Disabled during a full capture so the
   // screenshot is taken with cards fully visible, not mid-fade.
-  const trails = useTrail(displayStocks.length, {
-    from: { opacity: 0, transform: "translateY(20px)" },
-    to: { opacity: 1, transform: "translateY(0px)" },
-    config: animations.gentle,
-    reset: true,
-    immediate: isCapturingAll,
-  });
+  const [trails, trailApi] = useTrail(
+    displayStocks.length,
+    () => ({
+      ...CARD_ENTRANCE,
+      config: animations.gentle,
+      immediate: isCapturingAll,
+    }),
+    [displayStocks.length, isCapturingAll],
+  );
+
+  // Replay the entrance only when the user moves to another page or watchlist.
+  // Layout effect: the first frame must not show the new cards fully visible.
+  const pageKey = `${activeList.id}:${currentPage}`;
+  const previousPageKeyRef = useRef(pageKey);
+  useLayoutEffect(() => {
+    if (previousPageKeyRef.current === pageKey) return;
+    previousPageKeyRef.current = pageKey;
+    trailApi.start({ ...CARD_ENTRANCE, reset: true });
+  }, [pageKey, trailApi]);
 
   // Keep pagination sensible as the watchlist changes: jump to the last page
   // when a stock is added (so the new card is visible), and clamp the page if

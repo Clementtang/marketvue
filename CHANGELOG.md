@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.7] - 2026-12-27
+
+### Fixed
+
+- **Card animation replay** — cards no longer fade out and in again when switching theme or chart type, resizing the window, dragging or removing a card. The entrance animation plays on load, page change and watchlist switch; a newly added stock fades in by itself
+
 ## [1.22.6] - 2026-12-27
 
 ### Fixed
