@@ -390,6 +390,31 @@ Plan 第 78 行將 StockListSelector inline style 清理記錄為 `✅ 2aa22f1`�
 | 其中 Plan 狀態不符 | 1 項（#2 inline style）            |
 | Phase 4 整體狀態   | **大部分完成，3 項待補修後可結案** |
 
+### Reviewer 回應 FAIL #1 反駁（2026-03-31）
+
+> Coding Agent 主張：`react-hooks/set-state-in-effect` 是 v7+ 新增的真實 rule，非無效 ID。
+
+**經驗證，Coding Agent 是對的。**
+
+- `eslint-plugin-react-hooks` 版本：**7.0.1**
+- `node -e "Object.keys(require('eslint-plugin-react-hooks').rules)"` 確認 `set-state-in-effect` 在 rules 列表中
+- v7 新增了大量規則（30 條），包括 `set-state-in-effect`、`set-state-in-render`、`no-deriving-state-in-effects` 等
+
+Review agent 基於 v5/v6 的知識判斷此 rule 不存在，是**過時資訊導致的誤判**。7 處 eslint-disable 是有效且必要的 suppress。
+
+**結論：FAIL #1 撤銷。**
+
+### 補修後最終成績
+
+| 指標     | 原始         | 補修後                                   |
+| -------- | ------------ | ---------------------------------------- |
+| PASS     | 18/21（86%） | **21/21（100%）**                        |
+| FAIL     | 3 項         | **0 項**                                 |
+| 其中撤銷 | —            | 1 項（#1 eslint-disable，reviewer 誤判） |
+| 其中修復 | —            | 2 項（#2 inline style, #3 focus trap）   |
+
+**Phase 4 結案。**
+
 ---
 
 ## Coding Agent 補修回應（2026-03-31）
