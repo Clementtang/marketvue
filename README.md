@@ -444,6 +444,9 @@ marketvue/
 # 前端測試 (201 tests)
 npm test
 
+# 端對端測試（本機需已安裝 Chrome）
+npm run test:e2e
+
 # 後端測試 (286 tests)
 cd backend && source venv/bin/activate
 python -m pytest tests/ -v

@@ -24,9 +24,12 @@ npm ci
 npm run lint
 npm test -- --run
 npm run build
+npm run test:e2e
 ```
 
 `npm run build` 已包含型別檢查。
+
+`npm run test:e2e` 用固定的假資料操作正式 build，本機使用已安裝的 Chrome；WebKit 與 Firefox 只在 CI 跑。涵蓋截圖、漲跌顏色、卡片底部、卡片動畫、股票管理、拖曳排序、錯誤重試、設定與新聞。失敗時用 `npx playwright show-trace test-results/<資料夾>/trace.zip` 看操作紀錄。
 
 ## 2. 後端檢查
 
@@ -40,7 +43,7 @@ uv pip install --python /tmp/marketvue-venv/bin/python -r backend/requirements.t
 
 ## 3. 在瀏覽器實際操作
 
-測試通過不代表畫面正確，這一步不能省。虛擬環境沿用第 2 步的。兩個程式都從 repo 根目錄在背景啟動，用完要停掉：
+E2E 只檢查已經寫好的流程，也不連真實後端，所以改到畫面時這一步不能省。新的行為要同時補進 `e2e/`。虛擬環境沿用第 2 步的。兩個程式都從 repo 根目錄在背景啟動，用完要停掉：
 
 ```bash
 (cd backend && PORT=5001 /tmp/marketvue-venv/bin/python app.py)
@@ -57,7 +60,7 @@ npm run dev -- --port 5173 --strictPort
 4. 改到版面時，用手機寬度（390px）再看一次
 5. console 沒有新的錯誤
 
-容易壞、測試抓不到的地方：
+容易壞的地方（E2E 已涵蓋，改到相關程式時仍要看一眼）：
 
 - **卡片動畫**：切主題、拖曳、縮放視窗時，既有卡片不可以重新淡入。只有首次載入、換頁、切換清單才播放
 - **擷取全部**：連續擷取幾次，卡片不可以重疊。成因是截圖早於版面位移結束，見 `CAPTURE_SETTLE_MS`

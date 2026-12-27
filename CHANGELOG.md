@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Technical
+
+- Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings and news
+
+## [1.22.12] - 2026-12-28
+
+### Fixed
+
+- **Overlapping cards in full-watchlist screenshots on slow devices** — cards now jump into place for the capture instead of relying on a fixed wait for their move animation. Found by the new end-to-end tests
+
 ## [1.22.11] - 2026-12-27
 
 ### Removed

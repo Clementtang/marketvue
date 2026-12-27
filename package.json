@@ -1,7 +1,7 @@
 {
   "name": "marketvue",
   "private": true,
-  "version": "1.22.11",
+  "version": "1.22.12",
   "type": "module",
   "description": "Real-time multi-market stock dashboard with multi-language support",
   "author": "MarketVue Contributors",
@@ -29,7 +29,8 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui",
-    "test:coverage": "vitest --coverage"
+    "test:coverage": "vitest --coverage",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@react-spring/web": "^10.0.3",
@@ -49,6 +50,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.1.15",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
