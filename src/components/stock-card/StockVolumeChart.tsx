@@ -1,4 +1,4 @@
-import React, { memo, useCallback } from "react";
+import React, { memo, useCallback, useMemo } from "react";
 import type { TooltipProps } from "recharts";
 import {
   BarChart,
@@ -12,12 +12,21 @@ import type { StockDataPoint } from "../../types/stock";
 import type { Translations } from "../../i18n/translations";
 import { CHART_CONFIG } from "../../config/constants";
 import ChartTooltip from "../common/ChartTooltip";
+import {
+  formatAxisDate,
+  smartAggregateStockData,
+} from "../../utils/dateAggregation";
+import { formatLargeNumber } from "../../utils/formatters";
 
 interface StockVolumeChartProps {
   data: StockDataPoint[];
   t: Translations;
   isVisible: boolean;
 }
+
+// More daily bars than this are narrower than a pixel, and nine cards of them
+// freeze the page. Beyond it, bars are merged like the price chart's points.
+const MAX_DAILY_BARS = 366;
 
 /**
  * Volume chart component for StockCard
@@ -46,31 +55,26 @@ const StockVolumeChart = memo(function StockVolumeChart({
     [t],
   );
 
-  // Date formatter for X axis
-  const formatDate = (value: string) => {
-    const date = new Date(value);
-    return `${date.getMonth() + 1}/${date.getDate()}`;
-  };
-
-  // Volume formatter for Y axis
-  const formatVolume = (value: number) => {
-    if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M`;
-    if (value >= 1000) return `${(value / 1000).toFixed(1)}K`;
-    return String(value);
-  };
+  const { data: bars, interval } = useMemo(
+    () =>
+      data.length > MAX_DAILY_BARS
+        ? smartAggregateStockData(data)
+        : { data, interval: "daily" as const },
+    [data],
+  );
 
   if (!isVisible) return null;
 
   return (
     <div style={{ height: `${CHART_CONFIG.VOLUME_HEIGHT}px` }}>
       <ResponsiveContainer width="100%" height={CHART_CONFIG.VOLUME_HEIGHT}>
-        <BarChart data={data} margin={CHART_CONFIG.MARGINS}>
+        <BarChart data={bars} margin={CHART_CONFIG.MARGINS}>
           <XAxis
             dataKey="date"
             tick={{ fontSize: 10 }}
-            tickFormatter={formatDate}
+            tickFormatter={(value: string) => formatAxisDate(value, interval)}
           />
-          <YAxis tick={{ fontSize: 10 }} tickFormatter={formatVolume} />
+          <YAxis tick={{ fontSize: 10 }} tickFormatter={(value: number) => formatLargeNumber(value)} />
           <Tooltip
             content={renderTooltip}
             wrapperStyle={{ zIndex: 50 }}

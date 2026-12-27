@@ -207,3 +207,11 @@ export function smartAggregateStockData(data: StockDataPoint[]): {
     interval,
   };
 }
+
+/**
+ * Chart axis label for a date: "Jan'24" for monthly data, otherwise "1/15".
+ */
+export function formatAxisDate(value: string, interval: TimeInterval): string {
+  const date = new Date(value);
+  return format(date, interval === 'monthly' ? "MMM''yy" : 'M/d');
+}

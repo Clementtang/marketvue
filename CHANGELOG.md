@@ -11,6 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings and news
 
+## [1.22.13] - 2026-12-28
+
+### Fixed
+
+- **No stock prices shortly after midnight** — the backend compared the user's local date with its own UTC date and refused it as a future date, so every card failed from 00:00 to 08:00 in Taiwan. Dates up to one day ahead of UTC are now accepted
+- **5Y and ALL ranges** — both always failed: five years with a leap day exceeded the backend limit, and ALL asked for 50 years. The backend now serves up to 20 years, and ALL requests 20 years
+- **Volume chart on long ranges** — ranges over a year show merged bars like the price chart, instead of thousands of bars that froze the page
+
+### Technical
+
+- The production check now requests every range with the latest date a browser can send
+
 ## [1.22.12] - 2026-12-28
 
 ### Fixed

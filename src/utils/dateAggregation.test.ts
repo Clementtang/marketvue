@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   determineTimeInterval,
   aggregateStockData,
+  formatAxisDate,
   smartAggregateStockData,
 } from "./dateAggregation";
 import type { StockDataPoint } from "../types/stock";
@@ -291,5 +292,15 @@ describe("smartAggregateStockData", () => {
       data: [],
       interval: "daily",
     });
+  });
+});
+
+describe("formatAxisDate", () => {
+  it.each([
+    ["monthly", "Jan'24"],
+    ["weekly", "1/15"],
+    ["daily", "1/15"],
+  ] as const)("should format %s data as %s", (interval, label) => {
+    expect(formatAxisDate("2024-01-15T12:00:00", interval)).toBe(label);
   });
 });

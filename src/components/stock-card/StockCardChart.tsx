@@ -13,7 +13,10 @@ import type { Translations } from "../../i18n/translations";
 import { CHART_CONFIG } from "../../config/constants";
 import CandlestickChart from "../CandlestickChart";
 import ChartTooltip from "../common/ChartTooltip";
-import { smartAggregateStockData } from "../../utils/dateAggregation";
+import {
+  formatAxisDate,
+  smartAggregateStockData,
+} from "../../utils/dateAggregation";
 import { useChart } from "../../contexts/ChartContext";
 
 interface StockCardChartProps {
@@ -57,36 +60,8 @@ const StockCardChart = memo(function StockCardChart({
     [t],
   );
 
-  // Date formatter for X axis (adapts to time interval)
-  // Different formats help users naturally understand the time scale
   const formatDate = useCallback(
-    (value: string) => {
-      const date = new Date(value);
-      if (interval === "monthly") {
-        // Monthly: Show "Jan'24" format for clarity
-        const months = [
-          "Jan",
-          "Feb",
-          "Mar",
-          "Apr",
-          "May",
-          "Jun",
-          "Jul",
-          "Aug",
-          "Sep",
-          "Oct",
-          "Nov",
-          "Dec",
-        ];
-        return `${months[date.getMonth()]}'${date.getFullYear().toString().slice(2)}`;
-      } else if (interval === "weekly") {
-        // Weekly: Show "1/15" (month/day) format
-        return `${date.getMonth() + 1}/${date.getDate()}`;
-      } else {
-        // Daily: Show "1/15" (month/day) format
-        return `${date.getMonth() + 1}/${date.getDate()}`;
-      }
-    },
+    (value: string) => formatAxisDate(value, interval),
     [interval],
   );
 

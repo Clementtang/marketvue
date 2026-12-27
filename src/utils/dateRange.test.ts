@@ -17,7 +17,7 @@ describe("getPresetDateRange", () => {
     ["ytd", "2026-01-01"],
     ["1y", "2025-12-27"],
     ["5y", "2021-12-27"],
-    ["all", "1976-12-27"],
+    ["all", "2006-12-27"],
   ])("should end today when preset is %s", (preset, startDate) => {
     expect(getPresetDateRange(preset, TODAY)).toEqual({
       startDate,

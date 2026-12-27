@@ -23,8 +23,8 @@ export const DATE_PRESETS = [
   { label: "YTD", value: "ytd", getStart: startOfYear },
   { label: "1Y", value: "1y", getStart: (end: Date) => subYears(end, 1) },
   { label: "5Y", value: "5y", getStart: (end: Date) => subYears(end, 5) },
-  // 50 years stands in for "all available data"
-  { label: "ALL", value: "all", getStart: (end: Date) => subYears(end, 50) },
+  // The API serves at most 20 years: MAX_HISTORY_DAYS in backend/constants.py
+  { label: "ALL", value: "all", getStart: (end: Date) => subYears(end, 20) },
 ] as const;
 
 export type DatePreset = (typeof DATE_PRESETS)[number];
