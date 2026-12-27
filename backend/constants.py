@@ -23,6 +23,10 @@ MAX_BATCH_SYMBOLS = 18  # Maximum number of symbols allowed in single batch requ
 # Default date range
 DEFAULT_DATE_RANGE_DAYS = 30  # Default date range when not specified in request
 
+# Oldest start date accepted. 366 days a year leaves room for leap days and time
+# zones, so the site's longest preset (20 years) always fits.
+MAX_HISTORY_DAYS = 366 * 20
+
 # HTTP status codes (for code clarity and consistency)
 HTTP_OK = 200  # Successful request
 HTTP_BAD_REQUEST = 400  # Client error - invalid input

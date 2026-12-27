@@ -50,8 +50,8 @@ Fetch historical stock data for a specific symbol.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | symbol | string | Yes | Stock ticker symbol (e.g., "AAPL", "2330.TW") |
-| start_date | string | Yes | Start date in YYYY-MM-DD format |
-| end_date | string | Yes | End date in YYYY-MM-DD format |
+| start_date | string | Yes | Start date in YYYY-MM-DD format, at most 20 years ago |
+| end_date | string | Yes | End date in YYYY-MM-DD format, at most one day ahead of UTC |
 
 **Response:** `200 OK`
 
@@ -119,8 +119,8 @@ Fetch data for multiple stocks in a single request (sequential processing).
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | symbols | array | Yes | Array of stock symbols (max 9) |
-| start_date | string | No | Start date (defaults to 30 days ago) |
-| end_date | string | No | End date (defaults to today) |
+| start_date | string | No | Start date, at most 20 years ago (defaults to 30 days ago) |
+| end_date | string | No | End date, at most one day ahead of UTC (defaults to today) |
 
 **Response:** `200 OK`
 

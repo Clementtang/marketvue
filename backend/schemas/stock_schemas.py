@@ -1,7 +1,28 @@
 from marshmallow import Schema, fields, validate, validates, ValidationError, validates_schema
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
-from constants import MAX_BATCH_SYMBOLS
+from constants import MAX_BATCH_SYMBOLS, MAX_HISTORY_DAYS
+
+
+def _validate_not_in_future(value: date, label: str) -> None:
+    """
+    Reject dates that have not started anywhere in the world yet.
+
+    Browsers send the user's local date, and time zones run up to 14 hours
+    ahead of UTC, so "today" for the user can be tomorrow in UTC.
+    """
+    latest = datetime.now(timezone.utc).date() + timedelta(days=1)
+    if value > latest:
+        raise ValidationError(f'{label} cannot be in the future')
+
+
+def _validate_start_date(value: date) -> None:
+    # Prevent querying too far in the past (performance/abuse prevention).
+    # Together with the end date limit this also caps the length of a range.
+    earliest = datetime.now(timezone.utc).date() - timedelta(days=MAX_HISTORY_DAYS)
+    if value < earliest:
+        raise ValidationError('Start date cannot be more than 20 years ago')
+    _validate_not_in_future(value, 'Start date')
 
 
 class StockDataRequestSchema(Schema):
@@ -41,24 +62,13 @@ class StockDataRequestSchema(Schema):
     @validates('start_date')
     def validate_start_date(self, value):
         """Validate start date"""
-        today = datetime.now().date()
-
-        # Prevent querying too far in the past (performance/abuse prevention)
-        max_history = today - timedelta(days=365 * 20)  # 20 years
-        if value < max_history:
-            raise ValidationError('Start date cannot be more than 20 years ago')
-
-        # Prevent future dates
-        if value > today:
-            raise ValidationError('Start date cannot be in the future')
-
+        _validate_start_date(value)
         return value
 
     @validates('end_date')
     def validate_end_date(self, value):
         """Validate end date"""
-        if value > datetime.now().date():
-            raise ValidationError('End date cannot be in the future')
+        _validate_not_in_future(value, 'End date')
         return value
 
     @validates_schema
@@ -68,13 +78,6 @@ class StockDataRequestSchema(Schema):
             if data['end_date'] < data['start_date']:
                 raise ValidationError(
                     {'end_date': ['End date must be after start date']}
-                )
-
-            # Prevent excessively large date ranges (performance)
-            max_range = timedelta(days=365 * 5)  # 5 years
-            if (data['end_date'] - data['start_date']) > max_range:
-                raise ValidationError(
-                    {'date_range': ['Date range cannot exceed 5 years']}
                 )
 
 
@@ -128,29 +131,15 @@ class BatchStocksRequestSchema(Schema):
     @validates('start_date')
     def validate_start_date(self, value):
         """Validate start date if provided"""
-        if value is None:
-            return value
-
-        today = datetime.now().date()
-        max_history = today - timedelta(days=365 * 20)
-
-        if value < max_history:
-            raise ValidationError('Start date cannot be more than 20 years ago')
-
-        if value > today:
-            raise ValidationError('Start date cannot be in the future')
-
+        if value is not None:
+            _validate_start_date(value)
         return value
 
     @validates('end_date')
     def validate_end_date(self, value):
         """Validate end date if provided"""
-        if value is None:
-            return value
-
-        if value > datetime.now().date():
-            raise ValidationError('End date cannot be in the future')
-
+        if value is not None:
+            _validate_not_in_future(value, 'End date')
         return value
 
     @validates_schema
@@ -163,13 +152,6 @@ class BatchStocksRequestSchema(Schema):
             if end < start:
                 raise ValidationError(
                     {'end_date': ['End date must be after start date']}
-                )
-
-            # Prevent excessively large date ranges
-            max_range = timedelta(days=365 * 5)
-            if (end - start) > max_range:
-                raise ValidationError(
-                    {'date_range': ['Date range cannot exceed 5 years']}
                 )
 
 

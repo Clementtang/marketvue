@@ -52,6 +52,10 @@ if (api) {
       { ...init, headers: { Origin: SITE, ...init.headers } },
       API_TIMEOUT_MS,
     );
+  // The latest "today" a visitor can have: time zones run ahead of UTC.
+  const latestToday = daysAgo(-1);
+  const yearsBefore = (date, years) =>
+    `${Number(date.slice(0, 4)) - years}${date.slice(4).replace("-02-29", "-02-28")}`;
   const requestStocks = (body) =>
     callApi("/api/v1/batch-stocks", {
       method: "POST",
@@ -84,7 +88,7 @@ if (api) {
     const response = await requestStocks({
       symbols,
       start_date: daysAgo(20),
-      end_date: daysAgo(0),
+      end_date: latestToday,
     });
     expect(response.ok, `HTTP ${response.status}`);
     const { stocks = [] } = await response.json();
@@ -98,6 +102,25 @@ if (api) {
     return stocks
       .map((stock) => `${stock.symbol} ${stock.current_price}`)
       .join(", ");
+  });
+
+  // The site's longest presets: 1Y, 5Y and ALL (20 years).
+  await check("long ranges", async () => {
+    const counts = await Promise.all(
+      [1, 5, 20].map(async (years) => {
+        const response = await requestStocks({
+          symbols: ["AAPL"],
+          start_date: yearsBefore(latestToday, years),
+          end_date: latestToday,
+        });
+        expect(response.ok, `${years} years: HTTP ${response.status}`);
+        const { stocks = [] } = await response.json();
+        const days = stocks[0]?.data?.length ?? 0;
+        expect(days > years * 200, `${years} years: only ${days} days`);
+        return `${years}Y ${days} days`;
+      }),
+    );
+    return counts.join(", ");
   });
 
   await check("invalid request is rejected", async () => {
