@@ -112,6 +112,18 @@ def make_batch_stocks_cache_key():
         logger.error(f"Error generating cache key: {e}")
         return None
 
+
+def is_cacheable_response(response) -> bool:
+    """
+    Allow only successful responses into the cache.
+
+    Invalid requests all share the same empty cache key, so caching an error
+    would replay it to unrelated requests until it expires.
+    """
+    _, status_code = response
+    return status_code == HTTP_OK
+
+
 # Initialize schemas
 stock_data_request_schema = StockDataRequestSchema()
 batch_stocks_request_schema = BatchStocksRequestSchema()
@@ -120,7 +132,11 @@ batch_stocks_response_schema = BatchStocksResponseSchema()
 
 
 @stock_bp.route('/stock-data', methods=['POST'])
-@cache.cached(timeout=CACHE_TIMEOUT_SECONDS, make_cache_key=make_stock_data_cache_key)
+@cache.cached(
+    timeout=CACHE_TIMEOUT_SECONDS,
+    make_cache_key=make_stock_data_cache_key,
+    response_filter=is_cacheable_response
+)
 @handle_errors
 @log_request
 def get_stock_data():
@@ -164,7 +180,11 @@ def get_stock_data():
 
 
 @stock_bp.route('/batch-stocks', methods=['POST'])
-@cache.cached(timeout=CACHE_TIMEOUT_SECONDS, make_cache_key=make_batch_stocks_cache_key)
+@cache.cached(
+    timeout=CACHE_TIMEOUT_SECONDS,
+    make_cache_key=make_batch_stocks_cache_key,
+    response_filter=is_cacheable_response
+)
 @handle_errors
 @log_request
 def get_batch_stocks():
@@ -215,7 +235,11 @@ def get_batch_stocks():
 
 
 @stock_bp.route('/batch-stocks-parallel', methods=['POST'])
-@cache.cached(timeout=CACHE_TIMEOUT_SECONDS, make_cache_key=make_batch_stocks_cache_key)
+@cache.cached(
+    timeout=CACHE_TIMEOUT_SECONDS,
+    make_cache_key=make_batch_stocks_cache_key,
+    response_filter=is_cacheable_response
+)
 @handle_errors
 @log_request
 def get_batch_stocks_parallel():

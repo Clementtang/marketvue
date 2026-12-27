@@ -70,9 +70,9 @@ jobs:
       - name: Check test count
         working-directory: ./backend
         run: |
-          TEST_COUNT=$(python -m pytest tests/ --collect-only -q | tail -1 | awk '{print $1}')
+          TEST_COUNT=$(python -m pytest tests/ --collect-only -q | grep -oE '[0-9]+ tests? collected' | awk '{print $1}' || true)
           echo "Total tests: $TEST_COUNT"
-          if [ "$TEST_COUNT" -lt 40 ]; then
+          if [ "${TEST_COUNT:-0}" -lt 40 ]; then
             echo "❌ Test count ($TEST_COUNT) is below minimum (40)"
             exit 1
           fi

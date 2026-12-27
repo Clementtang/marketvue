@@ -4,6 +4,7 @@ Decorators for route error handling and logging
 from functools import wraps
 from flask import jsonify
 from marshmallow import ValidationError
+from werkzeug.exceptions import HTTPException
 import logging
 
 logger = logging.getLogger(__name__)
@@ -16,6 +17,7 @@ def handle_errors(f):
     Catches common exceptions and returns appropriate JSON responses:
     - ValidationError: 400 with validation error details
     - ValueError: 400 with error message
+    - HTTPException: its own status code (e.g. 400 malformed JSON, 415 wrong content type)
     - Exception: 500 with generic error message
 
     Args:
@@ -39,6 +41,11 @@ def handle_errors(f):
             return jsonify({
                 'error': 'Invalid request parameters'
             }), 400
+        except HTTPException as e:
+            logger.warning(f"HTTP {e.code} in {f.__name__}: {e.name}")
+            return jsonify({
+                'error': e.name
+            }), e.code
         except Exception as e:
             logger.error(f"Unexpected error in {f.__name__}: {str(e)}", exc_info=True)
             return jsonify({

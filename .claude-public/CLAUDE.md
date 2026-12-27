@@ -291,7 +291,7 @@ VITE_API_URL=http://localhost:5001
 ### 後端 `backend/.env`
 ```bash
 PORT=5001
-PYTHON_VERSION=3.11.0
+PYTHON_VERSION=3.11.18
 ```
 
 ---

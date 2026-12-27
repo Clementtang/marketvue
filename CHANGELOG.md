@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.5] - 2026-12-27
+
+### Fixed
+
+- **Invalid stock requests** — empty or malformed JSON now returns 400 and a wrong content type returns 415, instead of 500
+- **Cached errors** — only successful stock responses are cached. Previously an error was kept for 5 minutes, so a temporary upstream failure persisted and one invalid request's error was returned to other invalid requests
+
+### Technical
+
+- Backend CI test count check now reads the real number of collected tests; it previously compared a line of `=` characters and always passed
+- Frontend CI runs on Node.js 22, matching the Vercel project
+
 ## [1.22.4] - 2026-12-27
 
 ### Fixed
