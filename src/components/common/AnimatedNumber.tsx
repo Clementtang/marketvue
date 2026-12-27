@@ -8,6 +8,7 @@ interface AnimatedNumberProps {
   suffix?: string;
   className?: string;
   duration?: number;
+  animate?: boolean;
 }
 
 /**
@@ -20,6 +21,7 @@ interface AnimatedNumberProps {
  * @param suffix - Text to append (e.g., '%')
  * @param className - CSS classes for styling
  * @param duration - Animation duration in ms (default: 800)
+ * @param animate - Set to false to show the final value at once (default: true)
  */
 export function AnimatedNumber({
   value,
@@ -28,6 +30,7 @@ export function AnimatedNumber({
   suffix = '',
   className = '',
   duration = 800,
+  animate = true,
 }: AnimatedNumberProps) {
   const { number } = useSpring({
     from: { number: 0 },
@@ -38,9 +41,13 @@ export function AnimatedNumber({
   return (
     <span className={className}>
       {prefix}
-      <animated.span>
-        {to(number, (n) => n.toFixed(decimals))}
-      </animated.span>
+      {animate ? (
+        <animated.span>
+          {to(number, (n) => n.toFixed(decimals))}
+        </animated.span>
+      ) : (
+        <span>{value.toFixed(decimals)}</span>
+      )}
       {suffix}
     </span>
   );
