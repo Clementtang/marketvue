@@ -36,8 +36,8 @@ interface DashboardGridProps {
 const CARD_H = 1;
 // Columns in the desktop grid.
 const COLS = 3;
-// Wait before a full capture. Must outlast react-grid-layout's 200ms position
-// transition, otherwise cards are captured mid-move and overlap.
+// Wait before a full capture, for charts in newly mounted cards to be measured.
+// Card moves need no waiting: the "capturing" class turns their transition off.
 const CAPTURE_SETTLE_MS = 350;
 // Resize events fire continuously while a window is dragged; re-measure only
 // once they pause, so the whole grid is not laid out again for each one.
@@ -188,8 +188,8 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
   // which disables chart entry animations and shows the caption):
   //   1. Await data for every stock so no card shows a loading skeleton.
   //   2. Render every stock on one page and wait for the browser to actually
-  //      paint (double rAF), then for cards to finish moving into place and
-  //      ResponsiveContainer to measure newly-mounted charts.
+  //      paint (double rAF), then for ResponsiveContainer to measure
+  //      newly-mounted charts. Cards jump to their place without a transition.
   const prepareFullCapture = useCallback(async () => {
     await Promise.allSettled(
       stocks.map((symbol) =>
@@ -202,7 +202,7 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
     );
     setIsCapturingAll(true);
     // Wait for React to commit and the browser to paint the newly rendered
-    // cards, then for the position transition and chart sizing to finish.
+    // cards, then for chart sizing to finish.
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() =>
         requestAnimationFrame(() => setTimeout(resolve, CAPTURE_SETTLE_MS)),
@@ -353,7 +353,7 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
           </div>
         )}
         <GridLayout
-          className="layout"
+          className={isCapturingAll ? "layout capturing" : "layout"}
           layout={layout}
           cols={cols}
           rowHeight={isMobile ? 300 : 220}

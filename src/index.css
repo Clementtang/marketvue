@@ -257,3 +257,10 @@ button:disabled {
   cursor: -moz-grab;
   cursor: -webkit-grab;
 }
+
+/* Full-watchlist screenshot: move cards into place at once. On a slow device a
+   transition can start late and still be running when the image is taken. */
+.react-grid-layout.capturing,
+.react-grid-layout.capturing .react-grid-item {
+  transition: none !important;
+}
