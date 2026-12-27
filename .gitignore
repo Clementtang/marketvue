@@ -81,6 +81,8 @@ Thumbs.db
 # Personal automation scripts (private)
 .scripts/
 
-# Claude Code settings (personal development configuration)
-.claude/
+# Claude Code settings (personal development configuration).
+# Shared skills are the exception: they describe how to verify this repo.
+.claude/*
+!.claude/skills/
 .vercel

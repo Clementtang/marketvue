@@ -60,7 +60,7 @@ PORT=5001 python app.py
 
 The following directories contain personal development configurations and are excluded from Git:
 
-- `.claude/` - Claude Code AI assistant settings (personal workspace configuration)
+- `.claude/` - Claude Code AI assistant settings (personal workspace configuration), except `.claude/skills/`, which holds the shared verification steps
 - `.todo/` - Internal TODO tracking (private task management)
 
 These directories are for individual developer use and should not be committed to the repository. You can create your own local versions if needed.
