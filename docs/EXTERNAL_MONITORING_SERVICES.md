@@ -278,12 +278,14 @@ This ensures if one service has issues, the other keeps the backend alive.
 
 ## Implementation Status
 
-### Current State (as of 2025-01-27):
+### Current State (checked in Render logs, 2026-12-27):
 
 - ✅ External monitoring configured: **UptimeRobot**
   - Monitor URL: `https://marketvue-api.onrender.com/api/v1/health`
-  - Interval: 5 minutes (free tier)
-  - Using "Keyword Monitor" type (sends GET requests, not HEAD)
+  - Observed interval: about 10 minutes, so a single missed check can let the backend sleep. Set it to 5 minutes if the plan allows
+  - Observed method: HEAD. It is enough to keep the service awake
+  - Result: one instance ran from 2026-12-05 to 2026-12-26 without sleeping
+- ✅ Free hours: one always-on service uses at most 744 of the 750 hours per month. A second always-on free service in the same workspace would exceed the limit
 - ❌ Frontend keep-alive removed (v1.9.0) - replaced by external monitoring
 
 ### Frontend vs External Monitoring:
@@ -322,7 +324,7 @@ If using external monitoring (HetrixTools), consider:
 2. **Remove frontend feature** entirely (cleaner, less confusing)
 3. **Update UI** to recommend external service
 
-This decision is pending based on project requirements.
+**Decided**: option 2. The frontend keep-alive was removed in v1.9.0 and the free hosting banner in v1.22.11.
 
 ---
 
@@ -392,6 +394,9 @@ wrangler deploy
 
 ## Changelog
 
+- **2026-12-27**: Verified against Render logs and metrics
+  - UptimeRobot is active and the backend stays awake
+  - Corrected the recorded interval and request method
 - **2025-01-27**: Implementation update
   - Configured UptimeRobot as the monitoring service
   - Using "Keyword Monitor" type to send GET requests (workaround for HEAD-only limitation)

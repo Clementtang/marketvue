@@ -39,6 +39,9 @@ const COLS = 3;
 // Wait before a full capture. Must outlast react-grid-layout's 200ms position
 // transition, otherwise cards are captured mid-move and overlap.
 const CAPTURE_SETTLE_MS = 350;
+// Resize events fire continuously while a window is dragged; re-measure only
+// once they pause, so the whole grid is not laid out again for each one.
+const RESIZE_DEBOUNCE_MS = 150;
 // Fade-in and slide-up played when cards appear.
 const CARD_ENTRANCE = {
   from: { opacity: 0, transform: "translateY(20px)" },
@@ -145,11 +148,15 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
   }, []);
 
   useEffect(() => {
-    const timer = setTimeout(updateWidth, 100);
-    window.addEventListener("resize", updateWidth);
+    let timer = setTimeout(updateWidth, 100);
+    const handleResize = () => {
+      clearTimeout(timer);
+      timer = setTimeout(updateWidth, RESIZE_DEBOUNCE_MS);
+    };
+    window.addEventListener("resize", handleResize);
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("resize", updateWidth);
+      window.removeEventListener("resize", handleResize);
     };
   }, [updateWidth]);
 

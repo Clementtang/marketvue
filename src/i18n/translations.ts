@@ -138,9 +138,6 @@ export interface Translations {
   madeBy: string;
   viewOnGitHub: string;
 
-  // Notification Banner
-  freeHostingNotice: string;
-
   // Stock List Management
   defaultList: string;
   createNewList: string;
@@ -318,10 +315,6 @@ export const translations: Record<Language, Translations> = {
     madeBy: "Made by",
     viewOnGitHub: "View on GitHub",
 
-    // Notification Banner
-    freeHostingNotice:
-      "Using free hosting: Backend sleeps after 15min idle. First load may take 30-60s.",
-
     // Stock List Management
     defaultList: "Default",
     createNewList: "Create New List",
@@ -495,10 +488,6 @@ export const translations: Record<Language, Translations> = {
     poweredBy: "股票儀表板 - 即時資料由",
     madeBy: "製作者",
     viewOnGitHub: "在 GitHub 上查看",
-
-    // Notification Banner
-    freeHostingNotice:
-      "採用免費託管服務：後端閒置 15 分鐘後休眠，首次載入可能需要 30-60 秒",
 
     // Stock List Management
     defaultList: "預設",

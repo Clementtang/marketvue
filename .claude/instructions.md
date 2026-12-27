@@ -38,7 +38,7 @@
 
 - **前端**：Vercel (https://marketvue.vercel.app)
 - **後端**：Render Free Tier - Singapore (https://marketvue-api.onrender.com)
-  - ⚠️ 閒置 15 分鐘後睡眠，冷啟動需 30-60 秒
+  - ⚠️ 閒置 15 分鐘後睡眠，冷啟動需 30-60 秒；由 UptimeRobot 定時連線維持運作（見 `docs/EXTERNAL_MONITORING_SERVICES.md`）
   - 前端已實作智能重試機制（503 錯誤特殊處理）
 
 ⚠️ **部署配置重要原則**：

@@ -396,12 +396,12 @@ marketvue/
 
 The backend API of this project is hosted on **Render Free Tier** with the following characteristics:
 
-- **Cold Start Time**: Service enters sleep mode after 15 minutes of inactivity
-- **First Visit**: Waking up the service takes 30-60 seconds, please be patient
+- **Sleep Mode**: Service sleeps after 15 minutes of inactivity and takes 30-60 seconds to wake up
+- **Kept Awake**: UptimeRobot requests the health check regularly, so it normally never sleeps (see [External Monitoring](./docs/EXTERNAL_MONITORING_SERVICES.md))
 - **Auto Retry**: Frontend implements smart retry mechanism to automatically handle cold starts
-- **User Experience**: Displays a friendly "Service may be starting up" message on first load
+- **User Experience**: Displays a friendly "Service may be starting up" message while the backend is starting
 
-This is normal behavior, not an error. Subsequent visits will respond quickly.
+You may only see the wake-up delay if monitoring is interrupted or the service has just restarted.
 
 ## 📚 Documentation
 
