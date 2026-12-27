@@ -3,6 +3,11 @@ import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { ELEVEN_STOCKS, EXPECTED_CHANGE } from "./stocks";
 
+// Drawing eleven cards takes about 9 seconds on a CI runner, and twice that when
+// the clipboard is refused and the app captures again for the download.
+const CAPTURE_TIMEOUT = 60_000;
+test.describe.configure({ timeout: 90_000 });
+
 interface CapturedCard {
   text: string;
   x: number;
@@ -51,7 +56,12 @@ for (const startPage of [1, 2]) {
   test(`should capture every page with final numbers and no overlap from page ${startPage}`, async ({
     dashboard,
     page,
+    context,
+    browserName,
   }) => {
+    if (browserName === "chromium") {
+      await context.grantPermissions(["clipboard-write"]);
+    }
     // Browsers that refuse the clipboard write fall back to a download.
     dashboard.expectedErrors.push(/Failed to copy screenshot to clipboard/);
     await dashboard.start({ stocks: ELEVEN_STOCKS });
@@ -70,6 +80,7 @@ for (const startPage of [1, 2]) {
     await page.getByRole("button", { name: /Capture all stocks/ }).click();
     await expect(page.getByRole("status")).toHaveText(
       /Copied to clipboard|Saved as PNG file/,
+      { timeout: CAPTURE_TIMEOUT },
     );
 
     // A fallback download captures again; check every card of every capture.
@@ -107,7 +118,9 @@ test("should copy the image to the clipboard", async ({
   await expect(dashboard.change(dashboard.card("AAPL"))).toBeVisible();
 
   await page.getByRole("button", { name: /^Copy/ }).click();
-  await expect(page.getByRole("status")).toHaveText(/Copied to clipboard/);
+  await expect(page.getByRole("status")).toHaveText(/Copied to clipboard/, {
+    timeout: CAPTURE_TIMEOUT,
+  });
 
   const bytes = await page.evaluate(async () => {
     const [item] = await navigator.clipboard.read();
@@ -121,7 +134,9 @@ test("should download the image", async ({ dashboard, page }) => {
   await dashboard.start({ stocks: ["AAPL"] });
   await expect(dashboard.change(dashboard.card("AAPL"))).toBeVisible();
 
-  const downloading = page.waitForEvent("download");
+  const downloading = page.waitForEvent("download", {
+    timeout: CAPTURE_TIMEOUT,
+  });
   await page.getByRole("button", { name: /download/i }).click();
   const download = await downloading;
 
