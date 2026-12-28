@@ -6,6 +6,7 @@ Single responsibility: Data retrieval from external sources.
 """
 
 import yfinance as yf
+from yfinance.exceptions import YFRateLimitError
 import logging
 from datetime import date, timedelta
 from typing import Optional, Dict, Any
@@ -70,9 +71,14 @@ class StockDataFetcher:
         # Yahoo leaves out the end date itself, which would always hide today's price
         day_after_end = date.fromisoformat(end_date) + timedelta(days=1)
         lead_in_start = date.fromisoformat(start_date) - timedelta(days=LEAD_IN_DAYS)
-        hist = ticker.history(
-            start=lead_in_start.isoformat(), end=day_after_end.isoformat()
-        )
+        date_range = {'start': lead_in_start.isoformat(), 'end': day_after_end.isoformat()}
+        try:
+            hist = ticker.history(**date_range)
+        except YFRateLimitError:
+            # yfinance first asks Yahoo for a token. On Render that is refused and
+            # raises, once per process start, but prices load without the token.
+            logger.warning(f"Yahoo rate limited {symbol}, retrying once")
+            hist = ticker.history(**date_range)
 
         if hist.empty:
             logger.warning(f"No data returned for {symbol}, trying with period instead")
