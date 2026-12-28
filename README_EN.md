@@ -73,7 +73,7 @@ MarketVue is a modern stock tracking dashboard that supports real-time stock dat
 
 - 🔍 **Smart Search Suggestions**
   - Real-time autocomplete (symbol, company name, aliases)
-  - Built-in database of 1,128 popular stocks (with sector classification)
+  - Built-in database of 1,030 popular stocks (with sector classification)
   - Bilingual stock names (Chinese/English)
   - Results ranked by relevance score
   - Color-coded market badges (TW Listed/OTC/US/JP/HK)
@@ -347,11 +347,11 @@ marketvue/
 │   │   └── useStockSearch.ts    # Stock search hook
 │   ├── data/
 │   │   └── stocks/              # Stock search database
-│   │       ├── tw-listed.json   # Taiwan listed (392 stocks)
-│   │       ├── tw-otc.json      # Taiwan OTC (156 stocks)
-│   │       ├── us-popular.json  # US popular (379 stocks)
-│   │       ├── jp-popular.json  # Japan popular (151 stocks)
-│   │       ├── hk-popular.json  # Hong Kong popular (50 stocks)
+│   │       ├── tw-listed.json   # Taiwan listed (395 stocks)
+│   │       ├── tw-otc.json      # Taiwan OTC (91 stocks)
+│   │       ├── us-popular.json  # US popular (355 stocks)
+│   │       ├── jp-popular.json  # Japan popular (140 stocks)
+│   │       ├── hk-popular.json  # Hong Kong popular (49 stocks)
 │   │       └── index.ts         # Data export
 │   ├── types/
 │   │   ├── stockList.ts         # List type definitions

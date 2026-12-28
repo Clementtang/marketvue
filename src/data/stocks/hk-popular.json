@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "lastUpdated": "2025-12-17",
+  "version": "2.1.0",
+  "lastUpdated": "2026-12-28",
   "stocks": [
     { "symbol": "0700.HK", "name": { "zh-TW": "騰訊控股", "en-US": "Tencent Holdings" }, "market": "HK", "aliases": ["騰訊", "Tencent", "QQ", "微信"] },
     { "symbol": "9988.HK", "name": { "zh-TW": "阿里巴巴", "en-US": "Alibaba Group" }, "market": "HK", "aliases": ["阿里", "Alibaba", "淘寶", "支付寶"] },
@@ -21,7 +21,6 @@
     { "symbol": "0001.HK", "name": { "zh-TW": "長和", "en-US": "CK Hutchison" }, "market": "HK", "aliases": ["長實", "CK"] },
     { "symbol": "0002.HK", "name": { "zh-TW": "中電控股", "en-US": "CLP Holdings" }, "market": "HK", "aliases": ["中電", "CLP"] },
     { "symbol": "0003.HK", "name": { "zh-TW": "香港中華煤氣", "en-US": "Hong Kong and China Gas" }, "market": "HK", "aliases": ["煤氣", "中華煤氣"] },
-    { "symbol": "0011.HK", "name": { "zh-TW": "恒生銀行", "en-US": "Hang Seng Bank" }, "market": "HK", "aliases": ["恒生"] },
     { "symbol": "0066.HK", "name": { "zh-TW": "港鐵公司", "en-US": "MTR Corporation" }, "market": "HK", "aliases": ["港鐵", "MTR"] },
     { "symbol": "0027.HK", "name": { "zh-TW": "銀河娛樂", "en-US": "Galaxy Entertainment" }, "market": "HK", "aliases": ["銀娛", "Galaxy"] },
     { "symbol": "1928.HK", "name": { "zh-TW": "金沙中國", "en-US": "Sands China" }, "market": "HK", "aliases": ["金沙", "Sands"] },
