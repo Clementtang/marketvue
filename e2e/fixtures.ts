@@ -26,9 +26,13 @@ export class Dashboard {
 
   /** Open the app with a saved watchlist and wait for every chart. */
   async start({ stocks = [], language = "en-US" }: StartOptions = {}) {
-    await this.page.goto("/");
-    await this.page.evaluate(
+    // Save the data before the app runs: written afterwards, it can be replaced by
+    // the empty watchlist the app stores on its first start.
+    await this.page.addInitScript(
       ([symbols, lang]) => {
+        // Only on the first load, so a reload keeps what the test changed.
+        if (sessionStorage.getItem("e2e-started")) return;
+        sessionStorage.setItem("e2e-started", "true");
         const date = "2026-12-01T00:00:00.000Z";
         localStorage.setItem("language", JSON.stringify(lang));
         localStorage.setItem("theme-mode", JSON.stringify("light"));
@@ -55,11 +59,16 @@ export class Dashboard {
       },
       [stocks, language] as const,
     );
-    await this.reload();
+    await this.page.goto("/");
+    await this.waitForApp();
   }
 
   async reload() {
     await this.page.reload();
+    await this.waitForApp();
+  }
+
+  private async waitForApp() {
     await expect(this.page.locator("#root > *").first()).toBeVisible();
   }
 
