@@ -11,6 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings and news
 
+## [1.22.18] - 2026-12-28
+
+### Fixed
+
+- **News for Taiwan, Hong Kong and Japan stocks no longer waits forever** — a Google News request that gets no answer is dropped after 10 seconds
+
+### Security
+
+- News links and images are only passed on when they are normal web addresses
+- The backend refuses to start in production when `CORS_ORIGINS` is missing or contains localhost. The check existed before but never ran
+
+### Technical
+
+- Removed the `SECRET_KEY` requirement for production, which was never enforced. Nothing in the app uses the key
+
 ## [1.22.17] - 2026-12-28
 
 ### Fixed

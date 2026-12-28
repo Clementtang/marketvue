@@ -10,11 +10,39 @@ Tests cover:
 - Source extraction
 """
 
-import pytest
-from unittest.mock import patch, MagicMock
+import socket
+import threading
 import time
 
+import pytest
+import requests
+from unittest.mock import patch, MagicMock
+
 from services.google_news_fetcher import GoogleNewsFetcher
+
+RSS_BODY = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>news</title><item>
+<title>台積電股價創新高</title>
+<link>https://news.google.com/articles/abc123</link>
+<pubDate>Mon, 09 Feb 2026 10:00:00 GMT</pubDate>
+<source url="https://example.com">經濟日報</source>
+</item></channel></rss>""".encode('utf-8')
+
+
+@pytest.fixture(autouse=True)
+def mock_get(request):
+    """Keep tests off the network unless they are marked otherwise."""
+    if 'real_http' in request.fixturenames:
+        yield None
+        return
+    with patch('services.google_news_fetcher.requests.get') as get:
+        get.return_value.content = RSS_BODY
+        yield get
+
+
+@pytest.fixture
+def real_http():
+    """Opt out of mock_get."""
 
 
 class TestGoogleNewsFetcher:
@@ -224,3 +252,38 @@ class TestGoogleNewsFetcher:
             elapsed = time.time() - start
 
         assert elapsed >= 0.1
+
+
+class TestGoogleNewsRequest:
+    """Tests for how the feed is downloaded"""
+
+    def test_parses_downloaded_feed(self, mock_get):
+        """should parse the response body with the configured timeout"""
+        articles = GoogleNewsFetcher(request_delay=0, timeout=7).fetch(query='台積電', symbol='2330.TW')
+
+        assert [a['headline'] for a in articles] == ['台積電股價創新高']
+        assert articles[0]['source'] == '經濟日報'
+        assert mock_get.call_args.kwargs['timeout'] == 7
+
+    def test_http_error_returns_empty(self, mock_get, caplog):
+        """should return empty list and log the status when Google refuses"""
+        response = MagicMock(status_code=503)
+        mock_get.return_value.raise_for_status.side_effect = requests.exceptions.HTTPError(response=response)
+
+        assert GoogleNewsFetcher(request_delay=0).fetch(query='test', symbol='TEST') == []
+        assert '503' in caplog.text
+
+    def test_gives_up_when_server_never_answers(self, real_http, caplog):
+        """should stop waiting when the server accepts but never responds"""
+        with socket.create_server(('127.0.0.1', 0)) as server:
+            url = f"http://127.0.0.1:{server.getsockname()[1]}/rss"
+            fetcher = GoogleNewsFetcher(base_url=url, request_delay=0, timeout=0.3)
+            result = []
+            worker = threading.Thread(
+                target=lambda: result.append(fetcher.fetch(query='test', symbol='TEST')), daemon=True
+            )
+            worker.start()
+            worker.join(timeout=5)
+
+            assert result == [[]]
+        assert 'timed out' in caplog.text

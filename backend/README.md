@@ -427,7 +427,6 @@ curl http://localhost:5001/api/v1/health/detailed
 # Flask Configuration
 FLASK_ENV=production
 FLASK_DEBUG=False
-SECRET_KEY=<generate-secure-random-key>
 PORT=5001
 
 # CORS Configuration
