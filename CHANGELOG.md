@@ -9,7 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Technical
 
-- Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings and news
+- Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings, news and phone widths
+
+## [1.24.1] - 2026-12-29
+
+### Fixed
+
+- **Page scrolled sideways on phones** — the chart type, screenshot, download and page buttons did not fit next to the title and ran off the right edge, in English and, with more than nine stocks, in Chinese. They now move to the next line
+- Cards were 10px too wide on 320px wide phones
 
 ## [1.24.0] - 2026-12-28
 
