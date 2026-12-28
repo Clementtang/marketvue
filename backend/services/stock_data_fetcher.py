@@ -7,6 +7,7 @@ Single responsibility: Data retrieval from external sources.
 
 import yfinance as yf
 import logging
+from datetime import date, timedelta
 from typing import Optional, Dict, Any
 
 from constants import FALLBACK_PERIOD
@@ -53,7 +54,7 @@ class StockDataFetcher:
             ticker: yfinance Ticker object
             symbol: Stock ticker symbol (for logging)
             start_date: Start date in YYYY-MM-DD format
-            end_date: End date in YYYY-MM-DD format
+            end_date: Last date to include, in YYYY-MM-DD format
 
         Returns:
             pandas DataFrame with historical data
@@ -63,7 +64,9 @@ class StockDataFetcher:
         """
         logger.debug(f"Fetching history for {symbol} from {start_date} to {end_date}")
 
-        hist = ticker.history(start=start_date, end=end_date)
+        # Yahoo leaves out the end date itself, which would always hide today's price
+        day_after_end = date.fromisoformat(end_date) + timedelta(days=1)
+        hist = ticker.history(start=start_date, end=day_after_end.isoformat())
 
         if hist.empty:
             logger.warning(f"No data returned for {symbol}, trying with period instead")

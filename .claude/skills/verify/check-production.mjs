@@ -123,6 +123,21 @@ if (api) {
     return counts.join(", ");
   });
 
+  // A past range, so the result does not depend on market hours.
+  await check("end date is included", async () => {
+    const endDate = "2026-12-24";
+    const response = await requestStocks({
+      symbols: ["AAPL"],
+      start_date: "2026-12-23",
+      end_date: endDate,
+    });
+    expect(response.ok, `HTTP ${response.status}`);
+    const { stocks = [] } = await response.json();
+    const lastDay = stocks[0]?.data?.at(-1)?.date;
+    expect(lastDay === endDate, `last day is ${lastDay}, not ${endDate}`);
+    return lastDay;
+  });
+
   await check("invalid request is rejected", async () => {
     const response = await requestStocks({ symbols: [] });
     expect(response.status === 400, `expected 400, got ${response.status}`);
