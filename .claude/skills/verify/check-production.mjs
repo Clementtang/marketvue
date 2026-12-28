@@ -138,6 +138,15 @@ if (api) {
     return lastDay;
   });
 
+  // A rejected Finnhub key returns an empty list, not an error.
+  await check("US stock news", async () => {
+    const response = await callApi("/api/v1/news/AAPL");
+    expect(response.ok, `HTTP ${response.status}`);
+    const { total } = await response.json();
+    expect(total > 0, "no news in the past 72 hours");
+    return `${total} articles`;
+  });
+
   await check("invalid request is rejected", async () => {
     const response = await requestStocks({ symbols: [] });
     expect(response.status === 400, `expected 400, got ${response.status}`);

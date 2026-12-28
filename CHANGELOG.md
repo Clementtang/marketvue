@@ -11,6 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings and news
 
+## [1.22.15] - 2026-12-28
+
+### Fixed
+
+- **Rate limits are now counted per visitor** — the backend saw every request as coming from the hosting proxy, so all visitors shared one allowance. It now uses the visitor address set by Cloudflare, which clients cannot forge
+
+### Security
+
+- The Finnhub key is sent as a request header instead of in the URL, and failed news requests only log the error type and status code
+
+### Technical
+
+- The production check now requests US stock news
+
 ## [1.22.14] - 2026-12-28
 
 ### Fixed

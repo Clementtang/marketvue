@@ -4,13 +4,12 @@ from datetime import datetime
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
 from flask_talisman import Talisman
 from config import config
 from utils.cache import cache
 from utils.cache_factory import get_cache_config
 from utils.error_handlers import register_error_handlers
-from utils.request_context import init_request_context
+from utils.request_context import get_client_ip, init_request_context
 from utils.logger import configure_logging
 from utils.config_validator import validate_config
 from routes.stock_routes import stock_bp
@@ -79,7 +78,7 @@ def create_app(config_name='default'):
     # Initialize rate limiter
     limiter = Limiter(
         app=app,
-        key_func=get_remote_address,
+        key_func=get_client_ip,
         default_limits=[app.config['RATELIMIT_DEFAULT']],
         storage_uri=app.config['RATELIMIT_STORAGE_URL'],
         headers_enabled=app.config['RATELIMIT_HEADERS_ENABLED']

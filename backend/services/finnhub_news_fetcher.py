@@ -64,11 +64,18 @@ class FinnhubNewsFetcher:
             params = {
                 'symbol': symbol.upper(),
                 'from': start_date,
-                'to': today,
-                'token': self._api_key
+                'to': today
             }
 
-            response = requests.get(url, params=params, timeout=self._timeout)
+            # The key goes in a header because error messages contain the URL.
+            # requests would forward the header to another host on a redirect.
+            response = requests.get(
+                url,
+                params=params,
+                headers={'X-Finnhub-Token': self._api_key},
+                timeout=self._timeout,
+                allow_redirects=False
+            )
             response.raise_for_status()
 
             raw_articles = response.json()
@@ -90,10 +97,12 @@ class FinnhubNewsFetcher:
             logger.error(f"Finnhub request timed out for {symbol}")
             return []
         except requests.exceptions.RequestException as e:
-            logger.error(f"Finnhub request failed for {symbol}: {str(e)}")
+            # Exception text can include header values, so only its type is logged
+            status = e.response.status_code if e.response is not None else 'no response'
+            logger.error(f"Finnhub request failed for {symbol}: {type(e).__name__} ({status})")
             return []
         except Exception as e:
-            logger.error(f"Unexpected error fetching Finnhub news for {symbol}: {str(e)}")
+            logger.error(f"Unexpected error fetching Finnhub news for {symbol}: {type(e).__name__}")
             return []
 
     def _transform_article(self, article: Dict) -> Dict:

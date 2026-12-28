@@ -9,6 +9,9 @@ Tests cover:
 - Response format transformation
 """
 
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Thread
+
 import pytest
 from unittest.mock import patch, MagicMock
 
@@ -210,3 +213,70 @@ class TestFinnhubNewsFetcher:
             articles = fetcher.fetch('AAPL')
 
         assert articles == []
+
+
+class TestApiKeyHandling:
+    """The API key must never reach the URL or the logs"""
+
+    API_KEY = 'secret-test-key'
+
+    @pytest.fixture
+    def http_server(self):
+        """Local server that records requests and answers with a chosen status."""
+        requests_seen = []
+
+        class Handler(BaseHTTPRequestHandler):
+            status = 200
+
+            def do_GET(self):
+                requests_seen.append((self.path, self.headers.get('X-Finnhub-Token')))
+                self.send_response(self.status)
+                if self.status == 302:
+                    self.send_header('Location', '/elsewhere')
+                self.end_headers()
+                self.wfile.write(b'[]')
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(('127.0.0.1', 0), Handler)
+        Thread(target=server.serve_forever, daemon=True).start()
+        yield Handler, f'http://127.0.0.1:{server.server_port}', requests_seen
+        server.shutdown()
+        server.server_close()
+
+    def test_sends_key_in_header_only(self, http_server):
+        """should send the key as a header and keep it out of the URL"""
+        _, base_url, requests_seen = http_server
+        FinnhubNewsFetcher(api_key=self.API_KEY, base_url=base_url).fetch('AAPL')
+
+        [(path, token)] = requests_seen
+        assert token == self.API_KEY
+        assert self.API_KEY not in path
+
+    @pytest.mark.parametrize('status', [401, 429, 500])
+    def test_does_not_log_key_on_http_error(self, http_server, caplog, status):
+        """should log the status without the key when Finnhub returns an error"""
+        handler, base_url, _ = http_server
+        handler.status = status
+        articles = FinnhubNewsFetcher(api_key=self.API_KEY, base_url=base_url).fetch('AAPL')
+
+        assert articles == []
+        assert str(status) in caplog.text
+        assert self.API_KEY not in caplog.text
+
+    def test_does_not_log_malformed_key(self, http_server, caplog):
+        """should not log the key when it is not a valid header value"""
+        _, base_url, _ = http_server
+        FinnhubNewsFetcher(api_key=f'{self.API_KEY}\n', base_url=base_url).fetch('AAPL')
+
+        assert 'Finnhub' in caplog.text
+        assert self.API_KEY not in caplog.text
+
+    def test_does_not_follow_redirects(self, http_server):
+        """should not resend the key when the response is a redirect"""
+        handler, base_url, requests_seen = http_server
+        handler.status = 302
+        FinnhubNewsFetcher(api_key=self.API_KEY, base_url=base_url).fetch('AAPL')
+
+        assert len(requests_seen) == 1
