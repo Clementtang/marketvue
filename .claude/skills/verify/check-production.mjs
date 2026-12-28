@@ -160,6 +160,25 @@ if (api) {
     return days;
   });
 
+  // Yahoo adjusted the 2025 split of 0050 only back to 2014-01-02. A failure here
+  // can also mean that Yahoo moved the break; see backend/services/split_corrector.py.
+  await check("0050 has no split step", async () => {
+    const response = await requestStocks({
+      symbols: ["0050.TW"],
+      start_date: yearsBefore(latestToday, 20),
+      end_date: latestToday,
+    });
+    expect(response.ok, `HTTP ${response.status}`);
+    const { stocks = [] } = await response.json();
+    const prices = stocks[0]?.data ?? [];
+    expect(prices[0]?.date < "2014-01-01", "no prices from before 2014");
+    const step = prices.find(
+      (point, index) => index > 0 && point.close / prices[index - 1].close < 0.6,
+    );
+    expect(!step, `price drops on ${step?.date}`);
+    return `${prices.length} days, ${stocks[0].change_percent}%`;
+  });
+
   await check("invalid request is rejected", async () => {
     const response = await requestStocks({ symbols: [] });
     expect(response.status === 400, `expected 400, got ${response.status}`);
