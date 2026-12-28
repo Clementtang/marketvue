@@ -8,7 +8,7 @@ Provides:
 import logging
 import re
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, g, jsonify, request
 
 from services.news_service import NewsService
 from utils.cache import cache
@@ -52,8 +52,23 @@ def make_news_cache_key(*args, **kwargs):
         return None
 
 
+def is_cacheable_news(response) -> bool:
+    """
+    Allow only responses with news into the cache.
+
+    A failed or rate-limited news source also ends up as an empty list, and
+    caching that would hide the news until the entry expires.
+    """
+    _, status_code = response
+    return status_code == HTTP_OK and g.get('has_news', False)
+
+
 @news_bp.route('/news/<symbol>', methods=['GET'])
-@cache.cached(timeout=NEWS_CACHE_TIMEOUT, make_cache_key=make_news_cache_key)
+@cache.cached(
+    timeout=NEWS_CACHE_TIMEOUT,
+    make_cache_key=make_news_cache_key,
+    response_filter=is_cacheable_news
+)
 @handle_errors
 @log_request
 def get_news(symbol):
@@ -69,7 +84,7 @@ def get_news(symbol):
         JSON with news articles in unified format
 
     Cache:
-        Cached for 15 minutes (900 seconds) by symbol
+        Cached for 15 minutes (900 seconds) by symbol, unless there is no news
     """
     # Validate symbol format
     if not SYMBOL_PATTERN.match(symbol):
@@ -81,5 +96,6 @@ def get_news(symbol):
     # Fetch news
     news_service = get_news_service()
     result = news_service.get_news(symbol=symbol.upper())
+    g.has_news = bool(result['news'])
 
     return jsonify(result), HTTP_OK

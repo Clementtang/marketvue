@@ -11,6 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings and news
 
+## [1.24.0] - 2026-12-28
+
+### Added
+
+- 60 common US ETFs, such as VOO and QQQ, in stock search. Their cards now show a name. They can also be found with Chinese words such as 標普500 or 半導體
+
+### Fixed
+
+- **Missing news for Taiwan, Hong Kong and Japan stocks** — Google returned mostly old articles, which were then filtered out. The search now asks for the past 72 hours only, for example 24 articles instead of 1 for Tencent
+- **No news for 15 minutes after a failed request** — an empty result was kept by both the backend and the browser. It is now requested again the next time news is opened
+- Google News sometimes refuses a request. The backend now retries once, and sends half as many requests because Google no longer redirects them
+
 ## [1.23.0] - 2026-12-28
 
 ### Added

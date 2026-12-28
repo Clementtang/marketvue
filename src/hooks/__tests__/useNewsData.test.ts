@@ -138,4 +138,26 @@ describe("useNewsData", () => {
 
     expect(fetchNewsSpy).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { news: mockNewsResponse.news, requests: 1 },
+    { news: [], requests: 2 },
+  ])(
+    "should ask $requests time(s) when opened twice with $news.length article(s)",
+    async ({ news, requests }) => {
+      const fetchNewsSpy = vi
+        .mocked(newsApi.fetchNews)
+        .mockResolvedValue({ ...mockNewsResponse, news, total: news.length });
+
+      const { result, rerender } = renderHook(
+        ({ enabled }) => useNewsData({ symbol: "AAPL", enabled }),
+        { wrapper: createWrapper(), initialProps: { enabled: true } },
+      );
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      rerender({ enabled: false });
+      rerender({ enabled: true });
+
+      await waitFor(() => expect(fetchNewsSpy).toHaveBeenCalledTimes(requests));
+    },
+  );
 });

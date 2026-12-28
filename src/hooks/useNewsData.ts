@@ -24,7 +24,9 @@ export function useNewsData({
     queryKey: ["news", symbol],
     queryFn: () => fetchNews(symbol),
     enabled: enabled && !!symbol,
-    staleTime: NEWS_STALE_TIME,
+    // No news can also mean the source failed, so ask again next time
+    staleTime: (query) =>
+      query.state.data?.news.length ? NEWS_STALE_TIME : 0,
     gcTime: 30 * 60 * 1000,
     throwOnError: false,
   });

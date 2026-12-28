@@ -298,7 +298,7 @@ Fetch news articles from the past 72 hours for a given stock symbol. Routes to d
 
 **Cache:**
 
-- Cached for 15 minutes (900 seconds) per symbol
+- Cached for 15 minutes (900 seconds) per symbol. An empty list is not cached, because it can also mean that the news source failed
 
 ---
 

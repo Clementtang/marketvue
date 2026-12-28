@@ -130,3 +130,19 @@ def sample_stock_data():
             'volume': 1200000
         }
     ]
+
+
+@pytest.fixture
+def cached_client(app, monkeypatch):
+    """Test client backed by a clean in-memory cache"""
+    from flask import Response
+    from utils.cache import cache
+
+    # pytest-flask swaps in a response class that cannot be pickled for the cache
+    monkeypatch.setattr(app, 'response_class', Response)
+    cache.init_app(app, config={'CACHE_TYPE': 'SimpleCache'})
+    yield app.test_client()
+    cache.init_app(app, config={
+        'CACHE_TYPE': 'NullCache',
+        'CACHE_NO_NULL_WARNING': True
+    })

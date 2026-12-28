@@ -117,3 +117,23 @@ class TestNewsEndpoint:
         client.get('/api/v1/news/aapl')
         call_kwargs = self.mock_service.get_news.call_args[1]
         assert call_kwargs['symbol'] == 'AAPL'
+
+    @pytest.mark.parametrize('first_news, requests_to_source', [
+        ([{'id': '1', 'headline': 'News'}], 1),
+        # Also what a rate-limited source looks like
+        ([], 2),
+    ])
+    def test_should_cache_only_when_there_is_news(
+        self, cached_client, first_news, requests_to_source
+    ):
+        later_news = [{'id': '2', 'headline': 'Later'}]
+        self.mock_service.get_news.side_effect = [
+            {'symbol': 'AAPL', 'news': news, 'total': len(news), 'cached_at': ''}
+            for news in (first_news, later_news)
+        ]
+
+        cached_client.get('/api/v1/news/AAPL')
+        second = cached_client.get('/api/v1/news/AAPL')
+
+        assert self.mock_service.get_news.call_count == requests_to_source
+        assert second.get_json()['news'] == (first_news or later_news)

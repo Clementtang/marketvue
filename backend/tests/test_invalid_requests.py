@@ -7,10 +7,7 @@ which would hide errors being replayed to later requests.
 import pytest
 from unittest.mock import MagicMock
 
-from flask import Response
-
 from routes.stock_routes import get_stock_service, set_stock_service
-from utils.cache import cache
 
 STOCK_ENDPOINTS = [
     '/api/v1/stock-data',
@@ -22,19 +19,6 @@ VALID_REQUEST = {
     'start_date': '2025-11-05',
     'end_date': '2025-11-09',
 }
-
-
-@pytest.fixture
-def cached_client(app, monkeypatch):
-    """Test client backed by a clean in-memory cache"""
-    # pytest-flask swaps in a response class that cannot be pickled for the cache
-    monkeypatch.setattr(app, 'response_class', Response)
-    cache.init_app(app, config={'CACHE_TYPE': 'SimpleCache'})
-    yield app.test_client()
-    cache.init_app(app, config={
-        'CACHE_TYPE': 'NullCache',
-        'CACHE_NO_NULL_WARNING': True
-    })
 
 
 @pytest.fixture
