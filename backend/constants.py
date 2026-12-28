@@ -13,6 +13,12 @@ CACHE_DEFAULT_TIMEOUT = 300  # Default timeout for all cached endpoints
 # yfinance fallback configuration
 FALLBACK_PERIOD = '3mo'  # Fallback period when date range returns no data
 
+# A price change needs two trading days. Ranges that fall on a weekend or holiday
+# are filled from the days before them; 21 days spans the longest market closures,
+# such as Lunar New Year.
+MIN_TRADING_DAYS = 2
+LEAD_IN_DAYS = 21
+
 # Data rounding precision
 PRICE_DECIMAL_PLACES = 2  # Number of decimal places for stock prices
 PERCENT_DECIMAL_PLACES = 2  # Number of decimal places for percentage changes

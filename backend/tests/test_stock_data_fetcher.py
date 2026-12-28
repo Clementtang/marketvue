@@ -1,6 +1,7 @@
 """Tests for the requests sent to Yahoo through yfinance"""
 from unittest.mock import MagicMock, PropertyMock, patch
 
+import pandas as pd
 import pytest
 
 from services.stock_data_fetcher import StockDataFetcher
@@ -20,7 +21,7 @@ def test_should_include_the_end_date_when_fetching_history(
     )
 
     mock_yfinance_ticker.history.assert_called_once_with(
-        start='2026-12-01', end=expected
+        start='2026-11-10', end=expected
     )
 
 
@@ -56,3 +57,36 @@ def test_should_skip_the_day_when_a_price_is_missing(mock_yfinance_ticker):
 
     assert [point['date'] for point in result['data']][-1] == '2025-11-08'
     assert result['current_price'] == 106.0
+
+
+@pytest.mark.parametrize('start_date, end_date, trading_days, expected', [
+    # Monday: Friday and today
+    ('2026-12-27', '2026-12-28', ['12-23', '12-24', '12-28'], ['12-24', '12-28']),
+    # Sunday: nothing in the range, so the last two days before it
+    ('2026-12-26', '2026-12-27', ['12-22', '12-23', '12-24'], ['12-23', '12-24']),
+    # Two days in the range: nothing is added
+    ('2026-12-23', '2026-12-24', ['12-21', '12-22', '12-23', '12-24'], ['12-23', '12-24']),
+    # Longer range: the lead-in is dropped
+    ('2026-12-22', '2026-12-28', ['12-21', '12-22', '12-23', '12-28'], ['12-22', '12-23', '12-28']),
+    # First day of a new listing: there is no earlier day to add
+    ('2026-12-27', '2026-12-28', ['12-28'], ['12-28']),
+])
+def test_should_return_two_trading_days_when_the_range_has_fewer(
+    start_date, end_date, trading_days, expected
+):
+    closes = [100.0 + index for index in range(len(trading_days))]
+    ticker = MagicMock()
+    ticker.history.return_value = pd.DataFrame(
+        {'Open': closes, 'High': closes, 'Low': closes, 'Close': closes, 'Volume': 1},
+        index=pd.to_datetime([f'2026-{day}' for day in trading_days]),
+    )
+
+    with patch('yfinance.Ticker', return_value=ticker):
+        result = StockService().get_stock_data('AAPL', start_date, end_date)
+
+    assert [point['date'] for point in result['data']] == [
+        f'2026-{day}' for day in expected
+    ]
+    if len(expected) > 1:
+        assert result['change'] == len(expected) - 1
+    assert ticker.history.call_count == 1

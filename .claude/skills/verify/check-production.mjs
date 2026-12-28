@@ -147,6 +147,19 @@ if (api) {
     return `${total} articles`;
   });
 
+  await check("weekend range shows two trading days", async () => {
+    const response = await requestStocks({
+      symbols: ["AAPL"],
+      start_date: "2026-12-26",
+      end_date: "2026-12-27",
+    });
+    expect(response.ok, `HTTP ${response.status}`);
+    const { stocks = [] } = await response.json();
+    const days = (stocks[0]?.data ?? []).map((point) => point.date).join(", ");
+    expect(days === "2026-12-23, 2026-12-24", `got ${days || "no data"}`);
+    return days;
+  });
+
   await check("invalid request is rejected", async () => {
     const response = await requestStocks({ symbols: [] });
     expect(response.status === 400, `expected 400, got ${response.status}`);

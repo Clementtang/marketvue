@@ -10,7 +10,7 @@ import logging
 from datetime import date, timedelta
 from typing import Optional, Dict, Any
 
-from constants import FALLBACK_PERIOD
+from constants import FALLBACK_PERIOD, LEAD_IN_DAYS
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +50,9 @@ class StockDataFetcher:
         """
         Fetch historical data from yfinance.
 
+        The result starts LEAD_IN_DAYS early, so callers can fill a range that
+        has too few trading days. Trim it before returning it to users.
+
         Args:
             ticker: yfinance Ticker object
             symbol: Stock ticker symbol (for logging)
@@ -66,7 +69,10 @@ class StockDataFetcher:
 
         # Yahoo leaves out the end date itself, which would always hide today's price
         day_after_end = date.fromisoformat(end_date) + timedelta(days=1)
-        hist = ticker.history(start=start_date, end=day_after_end.isoformat())
+        lead_in_start = date.fromisoformat(start_date) - timedelta(days=LEAD_IN_DAYS)
+        hist = ticker.history(
+            start=lead_in_start.isoformat(), end=day_after_end.isoformat()
+        )
 
         if hist.empty:
             logger.warning(f"No data returned for {symbol}, trying with period instead")
