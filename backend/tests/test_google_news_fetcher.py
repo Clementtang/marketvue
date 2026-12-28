@@ -16,6 +16,7 @@ import time
 
 import pytest
 import requests
+from urllib.parse import parse_qs, urlparse
 from unittest.mock import patch, MagicMock
 
 from services.google_news_fetcher import GoogleNewsFetcher
@@ -264,6 +265,46 @@ class TestGoogleNewsRequest:
         assert [a['headline'] for a in articles] == ['台積電股價創新高']
         assert articles[0]['source'] == '經濟日報'
         assert mock_get.call_args.kwargs['timeout'] == 7
+
+    def test_asks_for_recent_news_only(self, mock_get):
+        """should limit the search to the time window when requesting the feed"""
+        GoogleNewsFetcher(request_delay=0).fetch(query='元大S&P500 00646', symbol='00646.TW')
+
+        url = mock_get.call_args.args[0]
+        assert parse_qs(urlparse(url).query)['q'] == ['元大S&P500 00646 when:72h']
+
+    @pytest.mark.parametrize('hl, gl, edition', [
+        ('zh-TW', 'TW', 'TW:zh-Hant'),
+        ('zh-TW', 'HK', 'HK:zh-Hant'),
+        ('en', 'JP', 'US:en'),
+    ])
+    def test_names_the_edition(self, mock_get, hl, gl, edition):
+        """should name the full edition so Google does not redirect the request"""
+        GoogleNewsFetcher(request_delay=0).fetch(query='test', symbol='TEST', hl=hl, gl=gl)
+
+        url = mock_get.call_args.args[0]
+        assert parse_qs(urlparse(url).query)['ceid'] == [edition]
+
+    def test_retries_once_when_rate_limited(self, mock_get):
+        """should return the news when only the first request is refused"""
+        mock_get.side_effect = [MagicMock(status_code=429), mock_get.return_value]
+
+        articles = GoogleNewsFetcher(request_delay=0, retry_delay=0).fetch(query='台積電', symbol='2330.TW')
+
+        assert len(articles) == 1
+        assert mock_get.call_count == 2
+
+    def test_gives_up_when_still_rate_limited(self, mock_get, caplog):
+        """should return an empty list when the retry is refused as well"""
+        refused = MagicMock(status_code=429)
+        refused.raise_for_status.side_effect = requests.exceptions.HTTPError(response=refused)
+        mock_get.side_effect = [refused, refused]
+
+        articles = GoogleNewsFetcher(request_delay=0, retry_delay=0).fetch(query='test', symbol='TEST')
+
+        assert articles == []
+        assert mock_get.call_count == 2
+        assert '429' in caplog.text
 
     def test_http_error_returns_empty(self, mock_get, caplog):
         """should return empty list and log the status when Google refuses"""

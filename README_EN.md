@@ -73,7 +73,7 @@ MarketVue is a modern stock tracking dashboard that supports real-time stock dat
 
 - 🔍 **Smart Search Suggestions**
   - Real-time autocomplete (symbol, company name, aliases)
-  - Built-in database of 1,121 popular stocks (with sector classification)
+  - Built-in database of 1,181 popular stocks (with sector classification)
   - Bilingual stock names (Chinese/English)
   - Results ranked by relevance score
   - Color-coded market badges (TW Listed/OTC/US/JP/HK)
@@ -350,7 +350,7 @@ marketvue/
 │   │   └── stocks/              # Stock search database
 │   │       ├── tw-listed.json   # Taiwan listed (477 stocks)
 │   │       ├── tw-otc.json      # Taiwan OTC (100 stocks)
-│   │       ├── us-popular.json  # US popular (355 stocks)
+│   │       ├── us-popular.json  # US popular (415 stocks)
 │   │       ├── jp-popular.json  # Japan popular (140 stocks)
 │   │       ├── hk-popular.json  # Hong Kong popular (49 stocks)
 │   │       └── index.ts         # Data export

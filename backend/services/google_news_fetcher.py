@@ -16,9 +16,23 @@ from urllib.parse import quote
 import feedparser
 import requests
 
-from constants import NEWS_DATE_FORMAT, NEWS_REQUEST_TIMEOUT
+from constants import (
+    HTTP_TOO_MANY_REQUESTS,
+    NEWS_DATE_FORMAT,
+    NEWS_REQUEST_TIMEOUT,
+    NEWS_RETRY_DELAY,
+    NEWS_TIME_WINDOW_HOURS,
+)
 
 logger = logging.getLogger(__name__)
+
+# Google redirects a search without the full edition, which doubles the requests.
+# There is no English edition for Japan; Google answers with the US one.
+EDITIONS = {
+    ('zh-TW', 'TW'): 'hl=zh-TW&gl=TW&ceid=TW:zh-Hant',
+    ('zh-TW', 'HK'): 'hl=zh-HK&gl=HK&ceid=HK:zh-Hant',
+    ('en', 'JP'): 'hl=en-US&gl=US&ceid=US:en',
+}
 
 
 class GoogleNewsFetcher:
@@ -39,11 +53,13 @@ class GoogleNewsFetcher:
         self,
         base_url: Optional[str] = None,
         timeout: int = NEWS_REQUEST_TIMEOUT,
-        request_delay: float = 0.2
+        request_delay: float = 0.2,
+        retry_delay: float = NEWS_RETRY_DELAY
     ):
         self._base_url = base_url or self.BASE_URL
         self._timeout = timeout
         self._request_delay = request_delay
+        self._retry_delay = retry_delay
         self._last_request_time = 0.0
 
     def fetch(
@@ -70,11 +86,19 @@ class GoogleNewsFetcher:
         try:
             self._respect_rate_limit()
 
-            encoded_query = quote(query)
-            url = f"{self._base_url}?q={encoded_query}&hl={hl}&gl={gl}"
+            # Google returns at most about 100 articles, mostly old ones, unless
+            # the search itself is limited to recent news.
+            encoded_query = quote(f"{query} when:{NEWS_TIME_WINDOW_HOURS}h")
+            edition = EDITIONS.get((hl, gl), f"hl={hl}&gl={gl}")
+            url = f"{self._base_url}?q={encoded_query}&{edition}"
 
             # feedparser has no timeout of its own, so it only gets the content
             response = requests.get(url, timeout=self._timeout)
+            if response.status_code == HTTP_TOO_MANY_REQUESTS:
+                # Google refuses single requests now and then, and accepts the next
+                logger.warning(f"Google News rate limited '{query}', retrying once")
+                time.sleep(self._retry_delay)
+                response = requests.get(url, timeout=self._timeout)
             response.raise_for_status()
             feed = feedparser.parse(io.BytesIO(response.content))
 
