@@ -108,10 +108,15 @@ function searchStocks(query: string, options: SearchOptions = {}): SearchResult[
     }
   }
 
-  // Sort by score (descending), then by symbol (ascending)
+  // Sort by score (descending), then by symbol (ascending). ETFs come after
+  // companies: many start with their issuer's name and would crowd it out.
   results.sort((a, b) => {
     if (b.score !== a.score) {
       return b.score - a.score;
+    }
+    const etfOrder = Number(a.stock.sector === 'ETF') - Number(b.stock.sector === 'ETF');
+    if (etfOrder !== 0) {
+      return etfOrder;
     }
     return a.stock.symbol.localeCompare(b.stock.symbol);
   });

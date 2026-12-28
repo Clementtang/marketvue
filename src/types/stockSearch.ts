@@ -38,7 +38,8 @@ export type SectorCode =
   | 'RealEstate'
   | 'Gaming'
   | 'Automotive'
-  | 'Retail';
+  | 'Retail'
+  | 'ETF';
 
 /**
  * Individual stock entry in the search database

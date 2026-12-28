@@ -12,12 +12,16 @@ from typing import Dict, Optional
 
 logger = logging.getLogger(__name__)
 
+# Later files win. stock_names.json is generated from the stock search list by
+# `npm run sync:names`; company_names.json holds hand-written display names.
+NAME_FILES = ('stock_names.json', 'company_names.json')
+
 
 class CompanyNameService:
     """
     Service for managing company name lookups.
 
-    This service loads and caches company name mappings from a JSON file,
+    This service loads and caches company name mappings from JSON files,
     and provides multilingual company name resolution.
 
     Examples:
@@ -38,46 +42,51 @@ class CompanyNameService:
         self._company_names: Optional[Dict] = None
         self._data_dir = data_dir
 
-    def _get_json_path(self) -> str:
+    def _get_json_path(self, filename: str) -> str:
         """
-        Get the path to the company names JSON file.
+        Get the path to a names file.
+
+        Args:
+            filename: Name of the JSON file in the data directory
 
         Returns:
-            Full path to company_names.json
+            Full path to the file
         """
         if self._data_dir:
-            return os.path.join(self._data_dir, 'company_names.json')
+            return os.path.join(self._data_dir, filename)
 
         # Default: relative to this file's location
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        return os.path.join(base_dir, 'data', 'company_names.json')
+        return os.path.join(base_dir, 'data', filename)
 
     def _load_company_names(self) -> Dict:
         """
-        Load company name mappings from JSON file.
+        Load company name mappings from the JSON files.
 
         Returns:
             Dictionary mapping stock symbols to company names in multiple languages
         """
-        if self._company_names is not None:
-            return self._company_names
-
-        try:
-            json_path = self._get_json_path()
-            with open(json_path, 'r', encoding='utf-8') as f:
-                self._company_names = json.load(f)
+        if self._company_names is None:
+            self._company_names = {}
+            for filename in NAME_FILES:
+                self._company_names.update(self._read_names(filename))
             logger.info(f"Loaded {len(self._company_names)} company name mappings")
-        except FileNotFoundError:
-            logger.warning(f"Company names file not found: {json_path}")
-            self._company_names = {}
-        except json.JSONDecodeError as e:
-            logger.error(f"Invalid JSON in company names file: {str(e)}")
-            self._company_names = {}
-        except Exception as e:
-            logger.warning(f"Failed to load company names: {str(e)}")
-            self._company_names = {}
 
         return self._company_names
+
+    def _read_names(self, filename: str) -> Dict:
+        """Read one names file. A missing or broken file only costs its names."""
+        json_path = self._get_json_path(filename)
+        try:
+            with open(json_path, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except FileNotFoundError:
+            logger.warning(f"Company names file not found: {json_path}")
+        except json.JSONDecodeError as e:
+            logger.error(f"Invalid JSON in {filename}: {str(e)}")
+        except Exception as e:
+            logger.warning(f"Failed to load {filename}: {str(e)}")
+        return {}
 
     def get_company_name(
         self,
@@ -135,7 +144,7 @@ class CompanyNameService:
             symbol: Stock ticker symbol
 
         Returns:
-            True if the symbol has a mapping in the JSON file
+            True if the symbol has a mapping in the JSON files
         """
         mappings = self._load_company_names()
         return symbol.upper() in mappings

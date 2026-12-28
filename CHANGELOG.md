@@ -11,6 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings and news
 
+## [1.23.0] - 2026-12-28
+
+### Added
+
+- **Company names on more cards** — cards of 1,121 stocks now show a name in both languages. Only 45 had a Chinese name before, so in Chinese 0050 and many others showed the code twice. Other stocks show the English name from Yahoo when there is no Chinese one
+- 91 Taiwan ETFs in stock search. Companies are listed before ETFs, so searching 元大 still finds 元大金 first
+
+### Changed
+
+- News for Taiwan stocks is searched by company name and code, which finds more articles about the right company
+
+### Technical
+
+- Stocks with a built-in name no longer need an extra Yahoo request for company info
+- `npm run sync:names` copies names from the search list to the backend. A test fails when they differ
+
 ## [1.22.20] - 2026-12-28
 
 ### Fixed

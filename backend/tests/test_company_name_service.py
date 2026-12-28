@@ -4,7 +4,7 @@ Tests for CompanyNameService.
 
 from unittest.mock import patch, mock_open
 import json
-from services.company_name_service import CompanyNameService
+from services.company_name_service import NAME_FILES, CompanyNameService
 
 
 class TestCompanyNameService:
@@ -137,5 +137,26 @@ class TestCompanyNameService:
             # Second call - should use cache
             self.service.get_company_name("AAPL")
 
-            # File should only be opened once
-            assert m.call_count == 1
+            # Each file should only be opened once
+            assert m.call_count == len(NAME_FILES)
+
+    def test_should_prefer_hand_written_names_when_both_files_have_the_stock(self, tmp_path):
+        generated = {"8227.T": {"zh-TW": "島村", "en-US": "Shimamura"},
+                     "0050.TW": {"zh-TW": "元大台灣50", "en-US": "Yuanta Taiwan Top 50 ETF"}}
+        written = {"8227.T": {"zh-TW": "思夢樂", "en-US": "Shimamura"}}
+        (tmp_path / "stock_names.json").write_text(json.dumps(generated), encoding="utf-8")
+        (tmp_path / "company_names.json").write_text(json.dumps(written), encoding="utf-8")
+
+        service = CompanyNameService(data_dir=str(tmp_path))
+
+        assert service.get_company_name("8227.T")["zh-TW"] == "思夢樂"
+        assert service.get_company_name("0050.TW")["zh-TW"] == "元大台灣50"
+
+    def test_should_keep_the_other_names_when_one_file_is_broken(self, tmp_path):
+        (tmp_path / "stock_names.json").write_text("{", encoding="utf-8")
+        (tmp_path / "company_names.json").write_text(
+            json.dumps({"AAPL": {"zh-TW": "蘋果", "en-US": "Apple"}}), encoding="utf-8")
+
+        service = CompanyNameService(data_dir=str(tmp_path))
+
+        assert service.get_all_mapped_symbols() == ["AAPL"]
