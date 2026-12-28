@@ -29,8 +29,8 @@ const StockCardLoading = memo(function StockCardLoading({ language, retryCount }
       <div className="mb-3 space-y-2">
         <div className="flex items-start justify-between gap-2">
           {/* Left: Company name & symbol placeholders */}
-          <div className="flex-1 space-y-1.5">
-            <div className={`h-5 w-32 rounded ${skeletonClass} animate-shimmer`} />
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <div className={`h-5 w-32 max-w-full rounded ${skeletonClass} animate-shimmer`} />
             <div className={`h-3 w-20 rounded ${skeletonClass} animate-shimmer`} />
           </div>
           {/* Right: Price & change placeholders */}

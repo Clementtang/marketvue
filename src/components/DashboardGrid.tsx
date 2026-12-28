@@ -22,6 +22,7 @@ import { useStockList } from "../contexts/StockListContext";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { animations } from "../utils/animations";
 import { layoutToOrder, applyPageReorder } from "../utils/gridReorder";
+import { CHART_CONFIG } from "../config/constants";
 import { queryClient } from "../config/queryClient";
 import { getStockQueryKey } from "../api/stockApi";
 import { fetchStockDataBatched } from "../api/batchStockApi";
@@ -36,9 +37,12 @@ interface DashboardGridProps {
 const CARD_H = 1;
 // Columns in the desktop grid.
 const COLS = 3;
+// Space the panel's side padding takes from the grid (px-6 and px-3.5 below).
+const DESKTOP_PADDING = 48;
+const MOBILE_PADDING = 28;
 // Narrowest grid, sized to fit a 320px wide phone.
 const MIN_GRID_WIDTH = 240;
-// Wait before a full capture, for charts in newly mounted cards to be measured.
+// Wait before a capture, for charts in newly mounted cards to be measured.
 // Card moves need no waiting: the "capturing" class turns their transition off.
 const CAPTURE_SETTLE_MS = 350;
 // Resize events fire continuously while a window is dragged; re-measure only
@@ -66,6 +70,10 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
   const [isCapturingAll, setIsCapturingAll] = useState(false);
 
   const cols = isMobile ? 1 : COLS;
+  const gridWidth = Math.max(
+    containerWidth - (isMobile ? MOBILE_PADDING : DESKTOP_PADDING),
+    MIN_GRID_WIDTH,
+  );
 
   // The current page's slice of the single source of truth (watchlist order).
   const pageStart = (currentPage - 1) * itemsPerPage;
@@ -185,32 +193,52 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
     setChartType(chartType === "line" ? "candlestick" : "line");
   }, [chartType, setChartType]);
 
-  // Prepare a full-watchlist screenshot. The capture is made deterministic
-  // rather than timing-dependent (ScreenshotButton owns the isExporting flag,
-  // which disables chart entry animations and shows the caption):
+  // Captures are deterministic rather than timing-dependent. ScreenshotButton
+  // owns the isExporting flag, which turns off chart animations and card moves
+  // and shows the caption. Before the image is drawn:
   //   1. Await data for every stock so no card shows a loading skeleton.
-  //   2. Render every stock on one page and wait for the browser to actually
-  //      paint (double rAF), then for ResponsiveContainer to measure
-  //      newly-mounted charts. Cards jump to their place without a transition.
-  const prepareFullCapture = useCallback(async () => {
-    await Promise.allSettled(
-      stocks.map((symbol) =>
-        queryClient.ensureQueryData({
-          queryKey: getStockQueryKey({ symbol, startDate, endDate }),
-          queryFn: () => fetchStockDataBatched({ symbol, startDate, endDate }),
-          staleTime: 5 * 60 * 1000,
+  //   2. Show every card in full, wait for the browser to actually paint
+  //      (double rAF), then for ResponsiveContainer to measure new charts.
+  const waitForData = useCallback(
+    (symbols: string[]) =>
+      Promise.allSettled(
+        symbols.map((symbol) => {
+          const queryKey = getStockQueryKey({ symbol, startDate, endDate });
+          const state = queryClient.getQueryState(queryKey);
+          // Already failed: capture the error card instead of trying again.
+          if (state?.status === "error" && state.fetchStatus === "idle") return;
+          return queryClient.ensureQueryData({
+            queryKey,
+            queryFn: () => fetchStockDataBatched({ symbol, startDate, endDate }),
+            staleTime: 5 * 60 * 1000,
+          });
         }),
       ),
-    );
+    [startDate, endDate],
+  );
+
+  const waitForCards = useCallback(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => setTimeout(resolve, CAPTURE_SETTLE_MS)),
+        );
+      }),
+    [],
+  );
+
+  const preparePageCapture = useCallback(async () => {
+    await waitForData(paginatedStocks);
+    // The page may have just been opened: skip the rest of the fade-in.
+    trailApi.start({ to: CARD_ENTRANCE.to, immediate: true });
+    await waitForCards();
+  }, [waitForData, paginatedStocks, trailApi, waitForCards]);
+
+  const prepareFullCapture = useCallback(async () => {
+    await waitForData(stocks);
     setIsCapturingAll(true);
-    // Wait for React to commit and the browser to paint the newly rendered
-    // cards, then for chart sizing to finish.
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => setTimeout(resolve, CAPTURE_SETTLE_MS)),
-      );
-    });
-  }, [stocks, startDate, endDate]);
+    await waitForCards();
+  }, [waitForData, stocks, waitForCards]);
 
   const endFullCapture = useCallback(() => {
     setIsCapturingAll(false);
@@ -250,7 +278,7 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
 
   return (
     <div
-      className={`shadow-sm p-6 transition-colors ${
+      className={`shadow-sm px-3.5 md:px-6 py-6 transition-colors ${
         visualTheme === "warm"
           ? "bg-warm-100 dark:bg-warm-800 rounded-3xl border border-warm-200/50 dark:border-warm-700/50"
           : "bg-white dark:bg-gray-800 rounded-lg"
@@ -259,8 +287,8 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
     >
       {/* Dashboard Header - constrained to grid width */}
       <div
-        className="flex flex-wrap items-center justify-between gap-3 mb-4 mx-auto"
-        style={{ maxWidth: Math.max(containerWidth - 48, MIN_GRID_WIDTH) }}
+        className="flex flex-wrap items-center justify-between gap-3 mb-4 mx-auto px-2.5 md:px-0"
+        style={{ maxWidth: gridWidth }}
       >
         <h2
           className={`text-xl font-semibold ${
@@ -314,6 +342,7 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
           <ScreenshotButton
             targetElementId="dashboard-grid-layout"
             language={language}
+            prepare={preparePageCapture}
             fullCapture={
               hasMultiplePages
                 ? { prepare: prepareFullCapture, cleanup: endFullCapture }
@@ -328,7 +357,7 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
             self-describing. Only rendered while exporting. */}
         {isExporting && (
           <div
-            className={`mb-4 px-1 flex items-baseline justify-between gap-4 border-b pb-2 ${
+            className={`mb-4 px-1 flex flex-wrap items-baseline justify-between gap-x-4 border-b pb-2 ${
               visualTheme === "warm"
                 ? "border-warm-200 dark:border-warm-700"
                 : "border-gray-200 dark:border-gray-700"
@@ -355,11 +384,11 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
           </div>
         )}
         <GridLayout
-          className={isCapturingAll ? "layout capturing" : "layout"}
+          className={isExporting ? "layout capturing" : "layout"}
           layout={layout}
           cols={cols}
-          rowHeight={isMobile ? 300 : 220}
-          width={Math.max(containerWidth - (isMobile ? 16 : 48), MIN_GRID_WIDTH)}
+          rowHeight={CHART_CONFIG.STOCK_CARD_HEIGHT}
+          width={gridWidth}
           onDragStop={handleDragStop}
           draggableHandle=".drag-handle"
           compactType="vertical"
