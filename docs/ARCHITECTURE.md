@@ -340,7 +340,7 @@ Component Mount → react-spring hooks
 ## Security Considerations
 
 - CORS configured for localhost development
-- Rate limiting (1000 requests/hour)
+- Rate limiting per client IP (1000 requests/hour)
 - No sensitive data stored
 - All data from public APIs
 

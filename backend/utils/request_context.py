@@ -32,7 +32,10 @@ def get_client_ip() -> Optional[str]:
     """
     Get the client IP address from the request.
 
-    Handles X-Forwarded-For header for proxy environments.
+    Render serves the app behind Cloudflare, so remote_addr is always the local
+    proxy. Cloudflare sets CF-Connecting-IP itself and refuses requests that
+    already carry it. X-Forwarded-For must not be used: Render keeps whatever
+    the client sent as its first entry.
 
     Returns:
         Client IP address or None if not in request context
@@ -40,13 +43,7 @@ def get_client_ip() -> Optional[str]:
     if not request:
         return None
 
-    # Check for forwarded header (common in production with proxies)
-    forwarded_for = request.headers.get('X-Forwarded-For')
-    if forwarded_for:
-        # Take the first IP in the chain (original client)
-        return forwarded_for.split(',')[0].strip()
-
-    return request.remote_addr
+    return request.headers.get('CF-Connecting-IP') or request.remote_addr
 
 
 def init_request_context(app):

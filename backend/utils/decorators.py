@@ -7,6 +7,8 @@ from marshmallow import ValidationError
 from werkzeug.exceptions import HTTPException
 import logging
 
+from utils.request_context import get_client_ip
+
 logger = logging.getLogger(__name__)
 
 
@@ -70,7 +72,7 @@ def log_request(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         from flask import request
-        logger.info(f"{request.method} {request.path} from {request.remote_addr}")
+        logger.info(f"{request.method} {request.path} from {get_client_ip()}")
         return f(*args, **kwargs)
 
     return decorated_function
