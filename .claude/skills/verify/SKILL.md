@@ -29,7 +29,7 @@ npm run test:e2e
 
 `npm run build` 已包含型別檢查。
 
-`npm run test:e2e` 用固定的假資料操作正式 build，本機使用已安裝的 Chrome；WebKit 與 Firefox 只在 CI 跑。涵蓋截圖、漲跌顏色、卡片底部、卡片動畫、股票管理、拖曳排序、錯誤重試、設定與新聞。失敗時用 `npx playwright show-trace test-results/<資料夾>/trace.zip` 看操作紀錄。
+`npm run test:e2e` 用固定的假資料操作正式 build，本機使用已安裝的 Chrome；WebKit 與 Firefox 只在 CI 跑。涵蓋截圖、漲跌顏色、卡片底部、卡片動畫、股票管理、拖曳排序、錯誤重試、設定、新聞與手機寬度。失敗時用 `npx playwright show-trace test-results/<資料夾>/trace.zip` 看操作紀錄。
 
 ## 2. 後端檢查
 

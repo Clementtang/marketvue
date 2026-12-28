@@ -132,7 +132,7 @@ const ScreenshotButton = ({
         : 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200';
 
   return (
-    <div className="relative flex items-center gap-2">
+    <div className="relative flex flex-wrap items-center gap-2">
       <button
         onClick={handlePrimary}
         disabled={isCapturing}
@@ -141,7 +141,7 @@ const ScreenshotButton = ({
         aria-label={canCopy ? t.copyScreenshotTitle : t.downloadScreenshotTitle}
       >
         <Camera size={18} className={isCapturing ? 'animate-pulse' : ''} />
-        <span className="text-sm font-medium">
+        <span className="text-sm font-medium whitespace-nowrap">
           {isCapturing ? t.capturing : t.screenshot}
         </span>
       </button>
@@ -169,7 +169,7 @@ const ScreenshotButton = ({
           aria-label={t.screenshotAllTitle}
         >
           <Layers size={18} />
-          <span className="text-sm font-medium">{t.screenshotAll}</span>
+          <span className="text-sm font-medium whitespace-nowrap">{t.screenshotAll}</span>
         </button>
       )}
 

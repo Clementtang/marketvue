@@ -68,7 +68,7 @@ const PageNavigator = ({
           ? 'rounded-xl bg-warm-100 dark:bg-warm-700'
           : 'rounded-lg bg-gray-100 dark:bg-gray-700'
       }`}>
-        <span className={`text-sm font-medium ${
+        <span className={`text-sm font-medium whitespace-nowrap ${
           visualTheme === 'warm'
             ? 'text-warm-700 dark:text-warm-300'
             : 'text-gray-700 dark:text-gray-300'

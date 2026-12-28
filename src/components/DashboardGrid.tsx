@@ -36,6 +36,8 @@ interface DashboardGridProps {
 const CARD_H = 1;
 // Columns in the desktop grid.
 const COLS = 3;
+// Narrowest grid, sized to fit a 320px wide phone.
+const MIN_GRID_WIDTH = 240;
 // Wait before a full capture, for charts in newly mounted cards to be measured.
 // Card moves need no waiting: the "capturing" class turns their transition off.
 const CAPTURE_SETTLE_MS = 350;
@@ -257,8 +259,8 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
     >
       {/* Dashboard Header - constrained to grid width */}
       <div
-        className="flex items-center justify-between mb-4 mx-auto"
-        style={{ maxWidth: Math.max(containerWidth - 48, 300) }}
+        className="flex flex-wrap items-center justify-between gap-3 mb-4 mx-auto"
+        style={{ maxWidth: Math.max(containerWidth - 48, MIN_GRID_WIDTH) }}
       >
         <h2
           className={`text-xl font-semibold ${
@@ -270,7 +272,7 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
           {t.dashboardGrid}
         </h2>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <PageNavigator
             totalItems={stocks.length}
             language={language}
@@ -296,14 +298,14 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
             {chartType === "line" ? (
               <>
                 <CandlestickIcon size={18} />
-                <span className="text-sm font-medium">
+                <span className="text-sm font-medium whitespace-nowrap">
                   {t.candlestickChart}
                 </span>
               </>
             ) : (
               <>
                 <BarChart3 size={18} />
-                <span className="text-sm font-medium">{t.lineChart}</span>
+                <span className="text-sm font-medium whitespace-nowrap">{t.lineChart}</span>
               </>
             )}
           </button>
@@ -357,7 +359,7 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
           layout={layout}
           cols={cols}
           rowHeight={isMobile ? 300 : 220}
-          width={Math.max(containerWidth - (isMobile ? 16 : 48), 300)}
+          width={Math.max(containerWidth - (isMobile ? 16 : 48), MIN_GRID_WIDTH)}
           onDragStop={handleDragStop}
           draggableHandle=".drag-handle"
           compactType="vertical"
