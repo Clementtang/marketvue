@@ -11,6 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings and news
 
+## [1.22.20] - 2026-12-28
+
+### Fixed
+
+- **Wrong entries in stock search** — about 80 Taiwan stocks had the wrong market suffix, so picking them gave an error card. Many others showed the name of a different company, for example 3293.TWO (IGS), 6752.TWO and 7182.T. Codes and Taiwan names now match Yahoo
+- Removed 50 stocks without prices, mostly delisted or acquired, and merged duplicates. The list has 1,030 stocks instead of 1,116
+- Renamed US stocks are found under their current code, such as XYZ (Block), GAP and BRK-B. The old codes SQ, GPS, PSTG and BRK.B still work as search terms
+- The built-in names of 6415, 6446 and 6592 used the wrong market suffix and were never shown
+
+### Technical
+
+- Added tests for the stock search list
+
 ## [1.22.19] - 2026-12-28
 
 ### Fixed

@@ -73,7 +73,7 @@ MarketVue 是一個現代化的股票追蹤儀表板，支援多個國際市場�
 
 - 🔍 **智慧搜尋建議**
   - 即時搜尋自動完成（代號、公司名稱、別名）
-  - 內建 1,128 檔熱門股票資料庫（含產業分類）
+  - 內建 1,030 檔熱門股票資料庫（含產業分類）
   - 雙語股票名稱（中文/英文）
   - 依相關度評分排序結果
   - 彩色市場標籤（台股上市/上櫃/美股/日股/港股）
@@ -347,11 +347,11 @@ marketvue/
 │   │   └── useStockSearch.ts    # 股票搜尋 Hook
 │   ├── data/
 │   │   └── stocks/              # 股票搜尋資料庫
-│   │       ├── tw-listed.json   # 台股上市 (392 檔)
-│   │       ├── tw-otc.json      # 台股上櫃 (156 檔)
-│   │       ├── us-popular.json  # 美股熱門 (379 檔)
-│   │       ├── jp-popular.json  # 日股熱門 (151 檔)
-│   │       ├── hk-popular.json  # 港股熱門 (50 檔)
+│   │       ├── tw-listed.json   # 台股上市 (395 檔)
+│   │       ├── tw-otc.json      # 台股上櫃 (91 檔)
+│   │       ├── us-popular.json  # 美股熱門 (355 檔)
+│   │       ├── jp-popular.json  # 日股熱門 (140 檔)
+│   │       ├── hk-popular.json  # 港股熱門 (49 檔)
 │   │       └── index.ts         # 資料匯出
 │   ├── types/
 │   │   ├── stockList.ts         # 清單型別定義
