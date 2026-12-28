@@ -26,6 +26,10 @@ say "工作完成了呢。[簡短描述完成的工作]"
 - 翻譯檔：`src/i18n/translations.ts`
 - README.md（中文）+ README_EN.md（英文）
 
+### 資安
+
+改動 API、快取、外部資料來源、CORS 或部署設定之前，先讀 `docs/security/threat-model.md`。
+
 ### 文件更新順序
 
 1. CHANGELOG.md
