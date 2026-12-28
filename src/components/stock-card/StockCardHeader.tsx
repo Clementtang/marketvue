@@ -40,12 +40,11 @@ const StockCardHeader = memo(function StockCardHeader({
       return stockData.symbol || symbol;
     }
 
-    const companyName =
-      language === "zh-TW"
-        ? stockData.company_name["zh-TW"]
-        : stockData.company_name["en-US"];
+    // Stocks outside our list only have the English name from Yahoo
+    const { "zh-TW": nameZh, "en-US": nameEn } = stockData.company_name;
+    const names = language === "zh-TW" ? [nameZh, nameEn] : [nameEn, nameZh];
 
-    return companyName || stockData.symbol;
+    return names.find(Boolean) || stockData.symbol;
   }, [stockData, language, symbol]);
 
   // Memoized price info

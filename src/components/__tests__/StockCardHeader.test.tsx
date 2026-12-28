@@ -41,4 +41,23 @@ describe("StockCardHeader", () => {
 
     expect(screen.getByText(/56\.56/)).toHaveTextContent("+56.56 (+13.32%)");
   });
+
+  it.each([
+    ["the Chinese name", { "zh-TW": "元大台灣50", "en-US": "Yuanta" }, "元大台灣50"],
+    ["the English name when there is no Chinese one", { "zh-TW": null, "en-US": "Vanguard S&P 500 ETF" }, "Vanguard S&P 500 ETF"],
+    ["the symbol when there is no name", { "zh-TW": null, "en-US": null }, "0050.TW"],
+  ])("should title the card with %s", (_, company_name, title) => {
+    render(
+      <ChartProvider>
+        <StockCardHeader
+          stockData={{ ...stockData, symbol: "0050.TW", company_name }}
+          symbol="0050.TW"
+          language="zh-TW"
+          colorTheme={colorTheme as never}
+        />
+      </ChartProvider>,
+    );
+
+    expect(screen.getByRole("heading")).toHaveTextContent(title);
+  });
 });

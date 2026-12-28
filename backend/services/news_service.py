@@ -127,6 +127,10 @@ class NewsService:
 
     def _build_search_query(self, company_name: str, symbol: str, lang_key: str) -> str:
         """Build the search query string for Google News."""
+        if symbol.endswith(('.TW', '.TWO')) and company_name != symbol:
+            # Some names are everyday words, such as 世界 or 大量. The code keeps
+            # the results about the company.
+            return f"{company_name} {symbol.split('.')[0]}"
         if lang_key == 'zh-TW':
             return f"{company_name}+股票"
         return company_name

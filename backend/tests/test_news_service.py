@@ -167,8 +167,13 @@ class TestNewsServiceCompanyNameLookup:
         call_args = mock_google.fetch.call_args
         assert 'TSMC' in call_args[1]['query']
 
-    def test_tw_query_appends_stock_keyword(self, mock_name_service):
-        """should append '+股票' for TW stock queries"""
+    @pytest.mark.parametrize('symbol, query', [
+        ('2330.TW', '台積電 2330'),
+        ('6488.TWO', '台積電 6488'),
+        ('0700.HK', '台積電+股票'),
+    ])
+    def test_query_has_the_code_for_taiwan_stocks(self, mock_name_service, symbol, query):
+        """should search the name with the code when the stock is from Taiwan"""
         mock_google = MagicMock()
         mock_google.fetch.return_value = []
 
@@ -178,9 +183,9 @@ class TestNewsServiceCompanyNameLookup:
             name_service=mock_name_service
         )
 
-        service.get_news('2330.TW')
+        service.get_news(symbol)
         call_args = mock_google.fetch.call_args
-        assert call_args[1]['query'] == '台積電+股票'
+        assert call_args[1]['query'] == query
 
     def test_fallback_to_symbol_when_no_name(self):
         """should use symbol as fallback when company name is not found"""

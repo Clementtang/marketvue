@@ -92,6 +92,15 @@
     { "symbol": "3625.TWO", "name": { "zh-TW": "西勝", "en-US": "C-Tech United" }, "market": "TWO", "sector": "Electronics", "aliases": [] },
     { "symbol": "6667.TWO", "name": { "zh-TW": "信紘科", "en-US": "Trusval Technology" }, "market": "TWO", "sector": "Electronics", "aliases": [] },
     { "symbol": "6613.TWO", "name": { "zh-TW": "朋億", "en-US": "Nova Technology" }, "market": "TWO", "sector": "Industrial", "aliases": [] },
-    { "symbol": "4123.TWO", "name": { "zh-TW": "晟德", "en-US": "Center Laboratories" }, "market": "TWO", "sector": "Healthcare", "aliases": ["晟德大藥廠"] }
+    { "symbol": "4123.TWO", "name": { "zh-TW": "晟德", "en-US": "Center Laboratories" }, "market": "TWO", "sector": "Healthcare", "aliases": ["晟德大藥廠"] },
+    { "symbol": "00679B.TWO", "name": { "zh-TW": "元大美債20年", "en-US": "Yuanta U.S. Treasury 20+ Year Bond ETF" }, "market": "TWO", "sector": "ETF", "aliases": [] },
+    { "symbol": "00687B.TWO", "name": { "zh-TW": "國泰20年美債", "en-US": "Cathay US Treasury 20+ Year ETF" }, "market": "TWO", "sector": "ETF", "aliases": [] },
+    { "symbol": "00720B.TWO", "name": { "zh-TW": "元大投資級公司債", "en-US": "Yuanta US 20+ Year BBB Corporate Bond ETF" }, "market": "TWO", "sector": "ETF", "aliases": [] },
+    { "symbol": "00725B.TWO", "name": { "zh-TW": "國泰投資級公司債", "en-US": "Cathay BBB Corporate Bond ETF" }, "market": "TWO", "sector": "ETF", "aliases": [] },
+    { "symbol": "00751B.TWO", "name": { "zh-TW": "元大AAA至A公司債", "en-US": "Yuanta US 20+ Year AAA-A Corporate Bond ETF" }, "market": "TWO", "sector": "ETF", "aliases": [] },
+    { "symbol": "00772B.TWO", "name": { "zh-TW": "中信高評級公司債", "en-US": "CTBC USD Corporate 10+ Year High Grade Capped Bond ETF" }, "market": "TWO", "sector": "ETF", "aliases": [] },
+    { "symbol": "00933B.TWO", "name": { "zh-TW": "國泰10Y+金融債", "en-US": "Cathay US Corporate 10+ Years Banking ETF" }, "market": "TWO", "sector": "ETF", "aliases": [] },
+    { "symbol": "00937B.TWO", "name": { "zh-TW": "群益ESG投等債20+", "en-US": "Capital ICE ESG 20+ Year BBB US Corporate ETF" }, "market": "TWO", "sector": "ETF", "aliases": [] },
+    { "symbol": "00948B.TWO", "name": { "zh-TW": "中信優息投資級債", "en-US": "CTBC Enhanced Yield Investment Grade Bond ETF" }, "market": "TWO", "sector": "ETF", "aliases": [] }
   ]
 }

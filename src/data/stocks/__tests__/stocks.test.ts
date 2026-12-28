@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { searchStocks } from "../../../hooks/useStockSearch";
 import { getAllStocks, getStocksByMarket } from "../index";
+import backendNames from "../../../../backend/data/stock_names.json";
 
 const SYMBOL_FORMATS = {
-  TW: /^\d{4}\.TW$/,
-  TWO: /^\d{4}\.TWO$/,
+  // ETF codes start with 00 and can be longer, with a letter for the type
+  TW: /^(\d{4}|00\d{2,4}[A-Z]?)\.TW$/,
+  TWO: /^(\d{4}|00\d{2,4}[A-Z]?)\.TWO$/,
   US: /^[A-Z]{1,5}(-[A-Z])?$/,
   JP: /^\d{4}\.T$/,
   HK: /^\d{4}\.HK$/,
@@ -41,7 +43,25 @@ describe("stock search list", () => {
     expect(unnamed).toEqual([]);
   });
 
+  it("should give the backend the same names (run `npm run sync:names`)", () => {
+    const names = Object.fromEntries(
+      getAllStocks().map((stock) => [stock.symbol, stock.name]),
+    );
+    expect(backendNames).toEqual(names);
+  });
+
   it.each([
+    ["元大", "2885.TW"],
+    ["富邦", "2881.TW"],
+    ["國泰", "2882.TW"],
+  ])("should list companies before ETFs when searching %s", (query, symbol) => {
+    const [first] = searchStocks(query, { language: "zh-TW" });
+    expect(first.stock.symbol).toBe(symbol);
+  });
+
+  it.each([
+    ["台灣50", "0050.TW"],
+    ["00679B", "00679B.TWO"],
     ["旭隼", "6409.TW"],
     ["鈊象", "3293.TWO"],
     ["環球晶", "6488.TWO"],

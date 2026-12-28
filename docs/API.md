@@ -241,7 +241,7 @@ Fetch data for multiple stocks in a single request (sequential processing).
 Fetch news articles from the past 72 hours for a given stock symbol. Routes to different news sources based on market:
 
 - US stocks: Finnhub API
-- Taiwan stocks (.TW, .TWO): Google News RSS (zh-TW)
+- Taiwan stocks (.TW, .TWO): Google News RSS (zh-TW), searched by company name and code
 - Hong Kong stocks (.HK): Google News RSS (zh-TW)
 - Japan stocks (.T): Google News RSS (en)
 

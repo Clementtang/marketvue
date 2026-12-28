@@ -29,6 +29,7 @@ def test_should_include_the_end_date_when_fetching_history(
 @pytest.mark.parametrize('symbol, info_requests, english_name', [
     ('AAPL', 0, 'Apple'),
     ('aapl', 0, 'Apple'),
+    ('0050.TW', 0, 'Yuanta Taiwan Top 50 ETF'),
     ('UNLISTED', 1, 'Unlisted Corp'),
 ])
 def test_should_request_ticker_info_only_when_the_name_is_unknown(

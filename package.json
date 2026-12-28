@@ -1,7 +1,7 @@
 {
   "name": "marketvue",
   "private": true,
-  "version": "1.22.20",
+  "version": "1.23.0",
   "type": "module",
   "description": "Real-time multi-market stock dashboard with multi-language support",
   "author": "MarketVue Contributors",
@@ -30,7 +30,8 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "sync:names": "node scripts/sync-stock-names.mjs"
   },
   "dependencies": {
     "@react-spring/web": "^10.0.3",
