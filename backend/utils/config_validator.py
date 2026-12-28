@@ -123,18 +123,20 @@ class ConfigValidator:
         """Validate CORS_ORIGINS configuration."""
         cors_origins = self.config.get('CORS_ORIGINS', [])
 
-        if not cors_origins:
-            self.warnings.append("CORS_ORIGINS is empty")
-            return
-
         debug = self.config.get('DEBUG', False)
 
+        if not cors_origins:
+            issues = self.warnings if debug else self.errors
+            issues.append("CORS_ORIGINS is empty")
+            return
+
         for origin in cors_origins:
-            # Check for localhost in production
-            if not debug and ('localhost' in origin or '127.0.0.1' in origin):
-                self.warnings.append(
+            # The default origin is localhost, so this also catches production
+            # deployments where CORS_ORIGINS was never set
+            if not debug and ('localhost' in origin.lower() or '127.0.0.1' in origin):
+                self.errors.append(
                     f"CORS origin '{origin}' contains localhost. "
-                    "This should not be used in production."
+                    "Set CORS_ORIGINS to the production URL."
                 )
 
             # Validate URL format

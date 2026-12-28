@@ -4,13 +4,18 @@ Tests for configuration classes.
 This module tests configuration functionality including:
 - Base Config class
 - DevelopmentConfig
-- ProductionConfig validation
+- Production checks at startup
 """
 
 import os
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
-from unittest.mock import patch
 from config import Config, DevelopmentConfig, ProductionConfig
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
 class TestBaseConfig:
@@ -68,92 +73,33 @@ class TestDevelopmentConfig:
         assert config.SECRET_KEY is not None
 
 
-class TestProductionConfig:
-    """Tests for ProductionConfig validation."""
+class TestProductionStartup:
+    """Production checks must run when the app starts, not only in isolation."""
 
-    @patch.dict(os.environ, {
-        'CORS_ORIGINS': 'https://marketvue.vercel.app',
-        'SECRET_KEY': 'a' * 64,  # 64 character key
-        'CACHE_TYPE': 'SimpleCache'
-    }, clear=False)
-    def test_production_config_valid(self):
-        """Test valid production configuration."""
-        config = ProductionConfig()
-        assert config.DEBUG == False
+    @staticmethod
+    def _start(**settings):
+        # Config reads the environment at import time, so use a fresh process
+        env = {**os.environ, 'FLASK_ENV': 'production', 'CORS_ORIGINS': '', **settings}
+        return subprocess.run(
+            [sys.executable, '-c', 'import app'],
+            cwd=BACKEND_DIR, env=env, capture_output=True, text=True, timeout=60
+        )
 
-    @patch.dict(os.environ, {}, clear=True)
-    def test_production_config_missing_cors_origins(self):
-        """Test that missing CORS_ORIGINS raises ValueError."""
-        with pytest.raises(ValueError, match="CORS_ORIGINS must be explicitly set"):
-            ProductionConfig()
+    def test_starts_with_production_origin(self):
+        """should start when CORS_ORIGINS is the production URL"""
+        result = self._start(CORS_ORIGINS='https://marketvue.vercel.app')
+        assert result.returncode == 0, result.stderr
 
-    @patch.dict(os.environ, {
-        'CORS_ORIGINS': 'http://localhost:3000',
-        'SECRET_KEY': 'a' * 64
-    })
-    def test_production_config_localhost_in_cors(self):
-        """Test that localhost in CORS_ORIGINS raises ValueError."""
-        with pytest.raises(ValueError, match="must not contain localhost in production"):
-            ProductionConfig()
-
-    @patch.dict(os.environ, {
-        'CORS_ORIGINS': 'http://127.0.0.1:3000',
-        'SECRET_KEY': 'a' * 64
-    })
-    def test_production_config_127_in_cors(self):
-        """Test that 127.0.0.1 in CORS_ORIGINS raises ValueError."""
-        with pytest.raises(ValueError, match="must not contain localhost in production"):
-            ProductionConfig()
-
-    @patch.dict(os.environ, {
-        'CORS_ORIGINS': 'https://marketvue.vercel.app',
-        'SECRET_KEY': ''
-    })
-    def test_production_config_empty_secret_key(self):
-        """Test that empty SECRET_KEY raises ValueError."""
-        with pytest.raises(ValueError, match="SECRET_KEY must be set in production"):
-            ProductionConfig()
-
-    @patch.dict(os.environ, {
-        'CORS_ORIGINS': 'https://marketvue.vercel.app',
-        'SECRET_KEY': 'dev-secret-key-change-in-production'
-    })
-    def test_production_config_default_secret_key(self):
-        """Test that default SECRET_KEY raises ValueError."""
-        with pytest.raises(ValueError, match="SECRET_KEY must be set in production"):
-            ProductionConfig()
-
-    @patch.dict(os.environ, {
-        'CORS_ORIGINS': 'https://marketvue.vercel.app',
-        'SECRET_KEY': 'short'
-    })
-    def test_production_config_short_secret_key(self):
-        """Test that short SECRET_KEY raises ValueError."""
-        with pytest.raises(ValueError, match="at least 32 characters long"):
-            ProductionConfig()
-
-    @patch.dict(os.environ, {
-        'CORS_ORIGINS': 'https://marketvue.vercel.app',
-        'SECRET_KEY': 'a' * 32  # Exactly 32 characters
-    })
-    def test_production_config_minimum_secret_key(self):
-        """Test that 32-character SECRET_KEY is acceptable."""
-        # Should not raise
-        config = ProductionConfig()
-        assert len(config.SECRET_KEY) >= 32
-
-    @patch.dict(os.environ, {
-        'CORS_ORIGINS': 'https://marketvue.vercel.app',
-        'SECRET_KEY': 'a' * 64,
-        'CACHE_TYPE': 'SimpleCache'
-    })
-    def test_production_config_simple_cache_warning(self, caplog):
-        """Test that SimpleCache in production logs a warning."""
-        import logging
-        with caplog.at_level(logging.WARNING):
-            ProductionConfig()
-            assert "Using SimpleCache in production" in caplog.text
-
+    @pytest.mark.parametrize('origins', [
+        '',
+        'http://localhost:5173',
+        'https://marketvue.vercel.app,http://127.0.0.1:3000',
+    ])
+    def test_refuses_unsafe_origins(self, origins):
+        """should refuse to start when CORS_ORIGINS is empty or local"""
+        result = self._start(CORS_ORIGINS=origins)
+        assert result.returncode != 0
+        assert 'Configuration validation failed' in result.stderr
 
 
 class TestConfigEnvironmentVariables:

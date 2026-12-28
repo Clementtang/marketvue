@@ -10,6 +10,7 @@ Single responsibility: Coordinate news fetching across different sources.
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional
+from urllib.parse import urlparse
 
 from constants import NEWS_DATE_FORMAT, NEWS_TIME_WINDOW_HOURS
 
@@ -65,6 +66,7 @@ class NewsService:
 
         try:
             articles = self._fetch_from_source(symbol)
+            articles = self._keep_web_links(articles)
             articles = self._sort_and_filter(articles)
 
             return {
@@ -128,6 +130,37 @@ class NewsService:
         if lang_key == 'zh-TW':
             return f"{company_name}+股票"
         return company_name
+
+    @staticmethod
+    def _is_web_url(url) -> bool:
+        """Check that a URL from a news source is a normal web address."""
+        if not isinstance(url, str):
+            return False
+        try:
+            parsed = urlparse(url)
+        except ValueError:
+            return False
+        return parsed.scheme in ('http', 'https') and bool(parsed.netloc)
+
+    @classmethod
+    def _keep_web_links(cls, articles: list) -> list:
+        """Drop articles whose link is not http(s), and images likewise.
+
+        The frontend puts these values straight into href and src, so a
+        javascript: link from a news source must not get that far.
+        """
+        kept = []
+        for article in articles:
+            if not cls._is_web_url(article.get('url')):
+                continue
+            image = article.get('image')
+            if image and not cls._is_web_url(image):
+                article = {**article, 'image': None}
+            kept.append(article)
+
+        if len(kept) < len(articles):
+            logger.warning(f"Dropped {len(articles) - len(kept)} news articles with invalid links")
+        return kept
 
     @staticmethod
     def _sort_and_filter(articles: list) -> list:

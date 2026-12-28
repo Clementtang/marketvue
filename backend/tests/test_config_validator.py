@@ -97,18 +97,24 @@ class TestConfigValidator:
             validator = ConfigValidator(config)
             assert validator.validate() is True
 
-    def test_cors_localhost_warning_in_production(self):
-        """Test that localhost in CORS generates warning in production."""
+    def test_cors_localhost_error_in_production(self):
+        """Test that localhost in CORS is refused in production."""
         config = {
             **self.base_config,
             'DEBUG': False,
             'CORS_ORIGINS': ['http://localhost:5173']
         }
         validator = ConfigValidator(config)
-        validator.validate()
 
-        assert len(validator.warnings) > 0
-        assert any('localhost' in w for w in validator.warnings)
+        with pytest.raises(ConfigValidationError, match='localhost'):
+            validator.validate()
+
+    def test_empty_cors_error_only_in_production(self):
+        """Test that empty CORS_ORIGINS is refused in production only."""
+        assert ConfigValidator({**self.base_config, 'CORS_ORIGINS': []}).validate() is True
+
+        with pytest.raises(ConfigValidationError, match='CORS_ORIGINS is empty'):
+            ConfigValidator({**self.base_config, 'CORS_ORIGINS': [], 'DEBUG': False}).validate()
 
     def test_cors_invalid_origin_format(self):
         """Test that invalid CORS origin format raises error."""
@@ -146,8 +152,7 @@ class TestConfigValidator:
         """Test that strict mode treats warnings as errors."""
         config = {
             **self.base_config,
-            'DEBUG': False,
-            'CORS_ORIGINS': ['http://localhost:5173']
+            'CACHE_DEFAULT_TIMEOUT': 100000
         }
         validator = ConfigValidator(config)
 

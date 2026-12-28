@@ -5,6 +5,7 @@ Parses Google News RSS feeds for Asian market stocks (TW, HK, JP).
 Single responsibility: Retrieve and transform Google News RSS data.
 """
 
+import io
 import logging
 import time
 from datetime import datetime
@@ -13,6 +14,7 @@ from typing import Dict, List, Optional
 from urllib.parse import quote
 
 import feedparser
+import requests
 
 from constants import NEWS_DATE_FORMAT, NEWS_REQUEST_TIMEOUT
 
@@ -71,7 +73,10 @@ class GoogleNewsFetcher:
             encoded_query = quote(query)
             url = f"{self._base_url}?q={encoded_query}&hl={hl}&gl={gl}"
 
-            feed = feedparser.parse(url)
+            # feedparser has no timeout of its own, so it only gets the content
+            response = requests.get(url, timeout=self._timeout)
+            response.raise_for_status()
+            feed = feedparser.parse(io.BytesIO(response.content))
 
             if feed.bozo and not feed.entries:
                 logger.warning(f"Google News RSS parse error for '{query}': {feed.bozo_exception}")
@@ -92,6 +97,13 @@ class GoogleNewsFetcher:
             logger.info(f"Fetched {len(articles)} articles from Google News for '{query}'")
             return articles
 
+        except requests.exceptions.Timeout:
+            logger.error(f"Google News request timed out for '{query}'")
+            return []
+        except requests.exceptions.RequestException as e:
+            status = e.response.status_code if e.response is not None else 'no response'
+            logger.error(f"Google News request failed for '{query}': {type(e).__name__} ({status})")
+            return []
         except Exception as e:
             logger.error(f"Unexpected error fetching Google News for '{query}': {str(e)}")
             return []

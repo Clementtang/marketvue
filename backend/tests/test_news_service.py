@@ -301,3 +301,46 @@ class TestNewsServiceIsUsStock:
 
     def test_case_insensitive(self):
         assert NewsService.is_us_stock('2330.tw') is False
+
+
+class TestNewsServiceLinks:
+    """Links and images go straight into the page, so only http(s) may pass"""
+
+    @staticmethod
+    def _get_news(**fields):
+        fetcher = MagicMock()
+        fetcher.fetch.return_value = [{
+            'id': 'finnhub_1',
+            'headline': 'News',
+            'url': 'https://example.com/a',
+            'image': None,
+            'published_at': datetime.now().strftime('%Y-%m-%dT%H:%M:%SZ'),
+            **fields
+        }]
+        service = NewsService(
+            finnhub_fetcher=fetcher, google_fetcher=MagicMock(), name_service=MagicMock()
+        )
+        return service.get_news('AAPL')['news']
+
+    @pytest.mark.parametrize('url', [
+        'https://example.com/a', 'http://example.com/a', 'HTTPS://example.com/a',
+    ])
+    def test_keeps_web_links(self, url):
+        assert [a['url'] for a in self._get_news(url=url)] == [url]
+
+    @pytest.mark.parametrize('url', [
+        'javascript:alert(1)', 'JavaScript:alert(1)', 'java\nscript:alert(1)',
+        ' javascript:alert(1)', 'javascript://example.com/%0aalert(1)',
+        'data:text/html,<script>alert(1)</script>', '//example.com/a', '/settings',
+        'https://', 'http://[bad', '', None, 123,
+    ])
+    def test_drops_other_links(self, url):
+        assert self._get_news(url=url) == []
+
+    def test_removes_only_the_image_when_image_is_not_a_web_link(self):
+        news = self._get_news(image='data:image/svg+xml,<svg/>')
+        assert len(news) == 1
+        assert news[0]['image'] is None
+
+    def test_keeps_web_image(self):
+        assert self._get_news(image='https://example.com/i.jpg')[0]['image'] == 'https://example.com/i.jpg'
