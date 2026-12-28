@@ -15,6 +15,7 @@ from .stock_data_transformer import StockDataTransformer
 from .price_calculator import PriceCalculator
 from .company_name_service import CompanyNameService
 from .batch_processing_service import BatchProcessingService
+from constants import MIN_TRADING_DAYS
 
 logger = logging.getLogger(__name__)
 
@@ -113,7 +114,9 @@ class StockService:
                 ticker_info = self._fetcher.fetch_ticker_info(ticker, symbol)
 
             # Step 3: Transform historical data to data points
-            data_points = self._transformer.convert_to_data_points(hist, symbol)
+            data_points = self._trim_to_range(
+                self._transformer.convert_to_data_points(hist, symbol), start_date
+            )
 
             # Step 4: Calculate price information
             current_price, change, change_percent = self._calculator.calculate_price_info(
@@ -145,6 +148,14 @@ class StockService:
         except Exception as e:
             logger.error(f"Error fetching stock data for {symbol}: {str(e)}")
             raise ValueError(f"Failed to fetch stock data for {symbol}: {str(e)}")
+
+    @staticmethod
+    def _trim_to_range(data_points: List[Dict], start_date: str) -> List[Dict]:
+        """Drop days before start_date, but keep enough days to show a change."""
+        in_range = [point for point in data_points if point['date'] >= start_date]
+        if len(in_range) < MIN_TRADING_DAYS:
+            return data_points[-MIN_TRADING_DAYS:]
+        return in_range
 
     def get_batch_stocks(
         self,
