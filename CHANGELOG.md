@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings, news and phone widths
 
+## [1.24.2] - 2026-12-29
+
+### Fixed
+
+- **Screenshot showed loading or half-faded cards** — pressing Screenshot or Download right after changing page captured whatever was on screen. Both now wait for the data and the cards, as All already did
+- **Screenshot cut off the right side of cards on phones** — the cards were wider than the captured area. The watchlist name in the image is also no longer shortened to a letter or two
+- Cards on phones were off center and had an empty space of 90px below each one
+- Capturing All no longer requests stocks that already failed again; the image shows their error card
+
 ## [1.24.1] - 2026-12-29
 
 ### Fixed

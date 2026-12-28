@@ -28,6 +28,19 @@ for (const language of ["en-US", "zh-TW"] as const) {
         .getByRole("button", { name: /Capture all stocks|擷取所有分頁/ })
         .boundingBox();
       expect(captureAll!.x + captureAll!.width).toBeLessThan(dashboardRight);
+
+      // Cards are centered in the dashboard and follow each other closely.
+      const panel = (await page.locator("#grid-container").boundingBox())!;
+      const first = (await dashboard.cards.nth(0).boundingBox())!;
+      const second = (await dashboard.cards.nth(1).boundingBox())!;
+      const leftGap = first.x - panel.x;
+      const rightGap = panel.x + panel.width - (first.x + first.width);
+      expect(Math.abs(leftGap - rightGap)).toBeLessThanOrEqual(1);
+      const firstContent = (await dashboard.cards
+        .nth(0)
+        .locator("> .h-full")
+        .boundingBox())!;
+      expect(second.y - (firstContent.y + firstContent.height)).toBeLessThan(20);
     });
   }
 }

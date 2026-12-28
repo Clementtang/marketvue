@@ -9,16 +9,11 @@ import { useVisualTheme } from '../contexts/VisualThemeContext';
 import { useChart } from '../contexts/ChartContext';
 import { useTranslation, type Language } from '../i18n/translations';
 
-/** Resolve after the browser has painted (two animation frames). */
-function nextPaint(): Promise<void> {
-  return new Promise((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-  );
-}
-
 interface ScreenshotButtonProps {
   targetElementId: string;
   language: Language;
+  /** Resolves once `targetElementId` is ready to capture. */
+  prepare: () => Promise<void>;
   /**
    * Optional hooks for capturing content that spans multiple pages. When
    * provided, an extra "All" button renders. `prepare` must make every item
@@ -44,6 +39,7 @@ type Feedback = 'copied' | 'downloaded' | 'failed' | null;
 const ScreenshotButton = ({
   targetElementId,
   language,
+  prepare,
   fullCapture,
 }: ScreenshotButtonProps) => {
   const { visualTheme } = useVisualTheme();
@@ -60,52 +56,45 @@ const ScreenshotButton = ({
     setTimeout(() => setFeedback(null), 2500);
   }, []);
 
-  const handlePrimary = useCallback(async () => {
-    if (isCapturing) return;
-    setIsCapturing(true);
-    setFeedback(null);
-    setIsExporting(true);
-    try {
-      // Wait for the export caption + static charts to paint before rasterizing.
-      await nextPaint();
-      showFeedback(await captureScreenshot(targetElementId));
-    } finally {
-      setIsExporting(false);
-      setIsCapturing(false);
-    }
-  }, [isCapturing, targetElementId, showFeedback, setIsExporting]);
+  const runCapture = useCallback(
+    async (
+      prepareCapture: () => Promise<void>,
+      capture: () => Promise<Feedback>,
+      cleanup?: () => void,
+    ) => {
+      if (isCapturing) return;
+      setIsCapturing(true);
+      setFeedback(null);
+      setIsExporting(true);
+      try {
+        await prepareCapture();
+        showFeedback(await capture());
+      } catch {
+        showFeedback('failed');
+      } finally {
+        cleanup?.();
+        setIsExporting(false);
+        setIsCapturing(false);
+      }
+    },
+    [isCapturing, showFeedback, setIsExporting],
+  );
 
-  const handleDownload = useCallback(async () => {
-    if (isCapturing) return;
-    setIsCapturing(true);
-    setFeedback(null);
-    setIsExporting(true);
-    try {
-      await nextPaint();
-      const ok = await captureAndDownload(targetElementId);
-      showFeedback(ok ? 'downloaded' : 'failed');
-    } finally {
-      setIsExporting(false);
-      setIsCapturing(false);
-    }
-  }, [isCapturing, targetElementId, showFeedback, setIsExporting]);
+  const handlePrimary = () =>
+    runCapture(prepare, () => captureScreenshot(targetElementId));
 
-  const handleCaptureAll = useCallback(async () => {
-    if (isCapturing || !fullCapture) return;
-    setIsCapturing(true);
-    setFeedback(null);
-    setIsExporting(true);
-    try {
-      await fullCapture.prepare();
-      showFeedback(await captureScreenshot(targetElementId));
-    } catch {
-      showFeedback('failed');
-    } finally {
-      fullCapture.cleanup();
-      setIsExporting(false);
-      setIsCapturing(false);
-    }
-  }, [isCapturing, fullCapture, targetElementId, showFeedback, setIsExporting]);
+  const handleDownload = () =>
+    runCapture(prepare, async () =>
+      (await captureAndDownload(targetElementId)) ? 'downloaded' : 'failed',
+    );
+
+  const handleCaptureAll = () =>
+    fullCapture &&
+    runCapture(
+      fullCapture.prepare,
+      () => captureScreenshot(targetElementId),
+      fullCapture.cleanup,
+    );
 
   const primaryClasses = isWarm
     ? 'bg-warm-accent-500 hover:bg-warm-accent-600 dark:bg-warm-accent-600 dark:hover:bg-warm-accent-700 rounded-2xl'
