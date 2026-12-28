@@ -11,6 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings and news
 
+## [1.22.14] - 2026-12-28
+
+### Fixed
+
+- **Today's price was missing** — cards always stopped at the previous trading day, because Yahoo leaves out the end date of a request. The current day is now included, and updates during trading hours
+- **Retry did nothing for 5 minutes** — when a stock failed to load, the backend cached the failure and repeated it to every retry. Responses with a failed stock are no longer cached
+- **Days with incomplete prices** — a day missing any price is skipped, so it can no longer break the whole response
+
+### Changed
+
+- **Fewer requests to Yahoo** — company details are only requested for stocks without a built-in name, which makes rate limiting less likely
+
+### Technical
+
+- The production check now confirms that the end date is included
+
 ## [1.22.13] - 2026-12-28
 
 ### Fixed

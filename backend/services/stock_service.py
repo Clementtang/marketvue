@@ -106,8 +106,11 @@ class StockService:
             ticker = self._fetcher.create_ticker(symbol)
             hist = self._fetcher.fetch_history(ticker, symbol, start_date, end_date)
 
-            # Step 2: Get ticker info for company name lookup
-            ticker_info = self._fetcher.fetch_ticker_info(ticker, symbol)
+            # Step 2: Ask Yahoo for the company name only when we have none.
+            # It takes extra requests, which Yahoo rate-limits.
+            ticker_info = None
+            if not self._name_service.has_mapping(symbol):
+                ticker_info = self._fetcher.fetch_ticker_info(ticker, symbol)
 
             # Step 3: Transform historical data to data points
             data_points = self._transformer.convert_to_data_points(hist, symbol)

@@ -51,7 +51,7 @@ Fetch historical stock data for a specific symbol.
 |-----------|------|----------|-------------|
 | symbol | string | Yes | Stock ticker symbol (e.g., "AAPL", "2330.TW") |
 | start_date | string | Yes | Start date in YYYY-MM-DD format, at most 20 years ago |
-| end_date | string | Yes | End date in YYYY-MM-DD format, at most one day ahead of UTC |
+| end_date | string | Yes | Last date to include, in YYYY-MM-DD format, at most one day ahead of UTC |
 
 **Response:** `200 OK`
 
@@ -120,7 +120,7 @@ Fetch data for multiple stocks in a single request (sequential processing).
 |-----------|------|----------|-------------|
 | symbols | array | Yes | Array of stock symbols (max 9) |
 | start_date | string | No | Start date, at most 20 years ago (defaults to 30 days ago) |
-| end_date | string | No | End date, at most one day ahead of UTC (defaults to today) |
+| end_date | string | No | Last date to include, at most one day ahead of UTC (defaults to today) |
 
 **Response:** `200 OK`
 
@@ -183,7 +183,7 @@ Fetch data for multiple stocks in a single request (sequential processing).
 
 - `symbols` (array, required): List of stock ticker symbols (max 18)
 - `start_date` (string, optional): Start date in YYYY-MM-DD format
-- `end_date` (string, optional): End date in YYYY-MM-DD format
+- `end_date` (string, optional): Last date to include, in YYYY-MM-DD format
 - `max_workers` (integer, optional): Number of parallel workers (1-10, default: 5)
 
 **Response:** `200 OK`
@@ -226,6 +226,7 @@ Fetch data for multiple stocks in a single request (sequential processing).
 
 - Same as `/batch-stocks` endpoint (5 minutes)
 - Cached by symbols + date range combination
+- Not cached when any stock failed, so a retry fetches again
 
 **Error Handling:**
 
@@ -441,7 +442,8 @@ MarketVue supports various stock exchanges with specific ticker formats:
 
 The API implements caching to improve performance:
 
-- Stock data is cached for **5 minutes**
+- Stock data is cached for **5 minutes**. Responses with any failed stock are not cached
+- During trading hours the last data point is the current day so far, up to 5 minutes old plus Yahoo's own delay
 - Cache is automatically invalidated on new requests after expiry
 
 ---

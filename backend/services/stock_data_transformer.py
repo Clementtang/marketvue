@@ -6,6 +6,7 @@ Single responsibility: Data format transformation.
 """
 
 import logging
+import math
 from typing import Dict, List, Any
 
 from constants import PRICE_DECIMAL_PLACES
@@ -93,10 +94,15 @@ class StockDataTransformer:
 
         Returns:
             Float value
+
+        Raises:
+            ValueError: If the value is missing. A NaN would make the whole
+                response invalid JSON for browsers.
         """
-        if hasattr(value, 'iloc'):
-            return float(value.iloc[0])
-        return float(value)
+        number = float(value.iloc[0] if hasattr(value, 'iloc') else value)
+        if not math.isfinite(number):
+            raise ValueError('price is missing')
+        return number
 
     def _safe_int(self, value: Any) -> int:
         """

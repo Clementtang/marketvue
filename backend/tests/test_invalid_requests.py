@@ -99,3 +99,44 @@ def test_should_serve_from_cache_when_previous_response_succeeded(
 
     assert first.get_json() == second.get_json() == {'symbol': 'AAPL'}
     assert stock_service.get_stock_data.call_count == 1
+
+
+@pytest.mark.parametrize('endpoint, method', [
+    ('/api/v1/batch-stocks', 'get_batch_stocks'),
+    ('/api/v1/batch-stocks-parallel', 'get_batch_stocks_parallel'),
+])
+class TestBatchCaching:
+    REQUEST = {
+        'symbols': ['AAPL', 'MSFT'],
+        'start_date': '2025-11-05',
+        'end_date': '2025-11-09',
+    }
+    COMPLETE = {'stocks': [{'symbol': 'AAPL'}, {'symbol': 'MSFT'}], 'errors': None}
+    PARTIAL = {
+        'stocks': [{'symbol': 'MSFT'}],
+        'errors': [{'symbol': 'AAPL', 'error': 'Too Many Requests'}],
+    }
+
+    def test_should_fetch_again_when_a_stock_failed(
+        self, cached_client, stock_service, endpoint, method
+    ):
+        fetch = getattr(stock_service, method)
+        fetch.side_effect = [self.PARTIAL, self.COMPLETE]
+
+        first = cached_client.post(endpoint, json=self.REQUEST)
+        second = cached_client.post(endpoint, json=self.REQUEST)
+
+        assert first.get_json() == self.PARTIAL
+        assert second.get_json() == self.COMPLETE
+
+    def test_should_serve_from_cache_when_every_stock_succeeded(
+        self, cached_client, stock_service, endpoint, method
+    ):
+        fetch = getattr(stock_service, method)
+        fetch.side_effect = [self.COMPLETE]
+
+        first = cached_client.post(endpoint, json=self.REQUEST)
+        second = cached_client.post(endpoint, json=self.REQUEST)
+
+        assert first.get_json() == second.get_json() == self.COMPLETE
+        assert fetch.call_count == 1

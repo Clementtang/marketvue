@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, g, request, jsonify
 from services.stock_service import StockService
 from schemas.stock_schemas import (
     StockDataRequestSchema,
@@ -114,13 +114,22 @@ def make_batch_stocks_cache_key():
 
 def is_cacheable_response(response) -> bool:
     """
-    Allow only successful responses into the cache.
+    Allow only fully successful responses into the cache.
 
     Invalid requests all share the same empty cache key, so caching an error
-    would replay it to unrelated requests until it expires.
+    would replay it to unrelated requests until it expires. Batch responses
+    report failed stocks with HTTP 200, and caching those would make retries
+    fail until the entry expires.
     """
     _, status_code = response
-    return status_code == HTTP_OK
+    return status_code == HTTP_OK and not g.get('has_failed_stocks', False)
+
+
+def batch_response(result: dict):
+    """Build a batch response and note whether any stock failed."""
+    # Kept on g so the cache filter does not have to parse a large JSON body
+    g.has_failed_stocks = bool(result.get('errors'))
+    return jsonify(result), HTTP_OK
 
 
 # Initialize schemas
@@ -202,7 +211,8 @@ def get_batch_stocks():
         Data for all requested stocks
 
     Cache:
-        Cached for 5 minutes (300 seconds) based on symbols and date range
+        Cached for 5 minutes (300 seconds) based on symbols and date range,
+        unless a stock failed
     """
     # Validate request data
     data = batch_stocks_request_schema.load(request.json)
@@ -230,7 +240,7 @@ def get_batch_stocks():
         end_date=end_date
     )
 
-    return jsonify(result), HTTP_OK
+    return batch_response(result)
 
 
 @stock_bp.route('/batch-stocks-parallel', methods=['POST'])
@@ -266,7 +276,8 @@ def get_batch_stocks_parallel():
         }
 
     Cache:
-        Cached for 5 minutes (300 seconds) based on symbols and date range
+        Cached for 5 minutes (300 seconds) based on symbols and date range,
+        unless a stock failed
 
     Performance:
         - Sequential (batch-stocks): ~3-5s for 5 stocks
@@ -305,7 +316,7 @@ def get_batch_stocks_parallel():
         max_workers=max_workers
     )
 
-    return jsonify(result), HTTP_OK
+    return batch_response(result)
 
 
 # Note: Health check endpoint moved to health_routes.py for API v1
