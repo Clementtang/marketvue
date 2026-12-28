@@ -3,6 +3,7 @@ from unittest.mock import MagicMock, PropertyMock, patch
 
 import pandas as pd
 import pytest
+from yfinance.exceptions import YFRateLimitError
 
 from services.stock_data_fetcher import StockDataFetcher
 from services.stock_service import StockService
@@ -90,3 +91,25 @@ def test_should_return_two_trading_days_when_the_range_has_fewer(
     if len(expected) > 1:
         assert result['change'] == len(expected) - 1
     assert ticker.history.call_count == 1
+
+
+def test_should_retry_once_when_yahoo_rate_limits_the_first_request(mock_yfinance_ticker):
+    history = mock_yfinance_ticker.history.return_value
+    mock_yfinance_ticker.history.side_effect = [YFRateLimitError(), history]
+
+    with patch('yfinance.Ticker', return_value=mock_yfinance_ticker):
+        result = StockService().get_stock_data('AAPL', '2025-11-05', '2025-11-09')
+
+    assert result['current_price'] == 107.0
+    first, second = mock_yfinance_ticker.history.call_args_list
+    assert first == second
+
+
+def test_should_report_the_error_when_yahoo_keeps_rate_limiting(mock_yfinance_ticker):
+    mock_yfinance_ticker.history.side_effect = YFRateLimitError()
+
+    with patch('yfinance.Ticker', return_value=mock_yfinance_ticker):
+        with pytest.raises(ValueError, match='Rate limited'):
+            StockService().get_stock_data('AAPL', '2025-11-05', '2025-11-09')
+
+    assert mock_yfinance_ticker.history.call_count == 2
