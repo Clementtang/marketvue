@@ -298,6 +298,7 @@ marketvue/
 │   ├── services/                 # SOLID architecture service layer
 │   │   ├── stock_service.py     # Coordinator (Facade)
 │   │   ├── stock_data_fetcher.py    # Data fetching
+│   │   ├── split_corrector.py        # Repairs known Yahoo split errors
 │   │   ├── stock_data_transformer.py # Data transformation
 │   │   ├── price_calculator.py      # Price calculation
 │   │   └── company_name_service.py  # Company name service

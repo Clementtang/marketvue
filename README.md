@@ -298,6 +298,7 @@ marketvue/
 │   ├── services/                 # SOLID 架構服務層
 │   │   ├── stock_service.py     # 協調器 (Facade)
 │   │   ├── stock_data_fetcher.py    # 資料擷取
+│   │   ├── split_corrector.py        # 修正 Yahoo 的分割錯誤
 │   │   ├── stock_data_transformer.py # 資料轉換
 │   │   ├── price_calculator.py      # 價格計算
 │   │   └── company_name_service.py  # 公司名稱服務

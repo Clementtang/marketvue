@@ -11,6 +11,7 @@ import logging
 from typing import Dict, List, Optional
 
 from .stock_data_fetcher import StockDataFetcher
+from .split_corrector import SplitCorrector
 from .stock_data_transformer import StockDataTransformer
 from .price_calculator import PriceCalculator
 from .company_name_service import CompanyNameService
@@ -26,6 +27,7 @@ class StockService:
 
     This service orchestrates the flow between specialized services:
     - StockDataFetcher: Retrieves raw data from yfinance
+    - SplitCorrector: Repairs splits Yahoo only partly adjusted
     - StockDataTransformer: Transforms DataFrame to dictionaries
     - PriceCalculator: Calculates price metrics
     - CompanyNameService: Resolves company names
@@ -48,7 +50,8 @@ class StockService:
         transformer: Optional[StockDataTransformer] = None,
         calculator: Optional[PriceCalculator] = None,
         name_service: Optional[CompanyNameService] = None,
-        batch_service: Optional[BatchProcessingService] = None
+        batch_service: Optional[BatchProcessingService] = None,
+        split_corrector: Optional[SplitCorrector] = None
     ):
         """
         Initialize StockService with optional dependencies.
@@ -59,8 +62,10 @@ class StockService:
             calculator: Price calculator service (default: new instance)
             name_service: Company name service (default: new instance)
             batch_service: Batch processing service (default: new instance)
+            split_corrector: Split corrector service (default: new instance)
         """
         self._fetcher = fetcher or StockDataFetcher()
+        self._split_corrector = split_corrector or SplitCorrector()
         self._transformer = transformer or StockDataTransformer()
         self._calculator = calculator or PriceCalculator()
         self._name_service = name_service or CompanyNameService()
@@ -106,6 +111,7 @@ class StockService:
             # Step 1: Create ticker and fetch raw data
             ticker = self._fetcher.create_ticker(symbol)
             hist = self._fetcher.fetch_history(ticker, symbol, start_date, end_date)
+            hist = self._split_corrector.correct(hist, symbol)
 
             # Step 2: Ask Yahoo for the company name only when we have none.
             # It takes extra requests, which Yahoo rate-limits.

@@ -444,6 +444,7 @@ The API implements caching to improve performance:
 
 - Stock data is cached for **5 minutes**. Responses with any failed stock are not cached
 - A range with fewer than two trading days returns the last two trading days up to `end_date`, so `data` can start before `start_date`
+- Yahoo only partly adjusts some stocks for splits. Known cases are corrected in `backend/services/split_corrector.py`. A range that ends before the break cannot be checked and keeps Yahoo's prices; its percentage change is still right
 - During trading hours the last data point is the current day so far, up to 5 minutes old plus Yahoo's own delay
 - Cache is automatically invalidated on new requests after expiry
 

@@ -150,6 +150,7 @@ backend/
 ├── services/                      # Single Responsibility Services
 │   ├── stock_service.py           # Facade/Coordinator (DI)
 │   ├── stock_data_fetcher.py      # yfinance API calls
+│   ├── split_corrector.py         # Repairs known Yahoo split errors
 │   ├── stock_data_transformer.py  # DataFrame → Dict conversion
 │   ├── price_calculator.py        # Price metrics calculation
 │   ├── company_name_service.py    # Multi-language name resolution

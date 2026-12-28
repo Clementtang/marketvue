@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings and news
 
+## [1.22.19] - 2026-12-28
+
+### Fixed
+
+- **Long-range prices of split stocks** — Yahoo only partly adjusted 0050, 0052, 00631L, 00663L, 00715L and 8227.T for their splits, so charts had a sudden step and the change was far off. 0050 showed +337% for ALL instead of about +1,646%. Earlier prices and volumes now match the later ones
+
+### Technical
+
+- The production check now looks for the 0050 price step
+
 ## [1.22.18] - 2026-12-28
 
 ### Fixed
