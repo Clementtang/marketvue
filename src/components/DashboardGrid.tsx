@@ -372,8 +372,9 @@ const DashboardGrid = ({ stocks, startDate, endDate }: DashboardGridProps) => {
             >
               {activeList.name}
             </h3>
+            {/* The smaller size keeps the dates on one line on a 320px phone. */}
             <span
-              className={`text-sm whitespace-nowrap ${
+              className={`text-xs min-[360px]:text-sm whitespace-nowrap ${
                 visualTheme === "warm"
                   ? "text-warm-600 dark:text-warm-400"
                   : "text-gray-500 dark:text-gray-400"
