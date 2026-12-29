@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added end-to-end tests with Playwright (`npm run test:e2e`), run on every pull request. They cover screenshots, price colors, card footer, card animation, stock management, drag and drop, error recovery, settings, news and phone widths
 
+## [1.24.3] - 2026-12-29
+
+### Fixed
+
+- The dates above the cards in a screenshot were cut off at the right edge on 320px wide phones
+
 ## [1.24.2] - 2026-12-29
 
 ### Fixed

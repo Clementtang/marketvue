@@ -17,6 +17,8 @@ interface CapturedCard {
   opacity: number;
   /** Right edge of the area drawn in the image. */
   imageRight: number;
+  /** Space right of the dates in the caption; its row has 4px of padding. */
+  captionRightGap: number;
 }
 
 /**
@@ -31,6 +33,7 @@ async function recordCapturedCards(page: Page) {
     Node.prototype.cloneNode = function (deep) {
       if (this instanceof HTMLElement && this.matches(".react-grid-item")) {
         const { x, y, width, height } = this.getBoundingClientRect();
+        const image = document.getElementById("dashboard-grid-layout")!;
         cards.push({
           text: this.innerText,
           x,
@@ -38,9 +41,10 @@ async function recordCapturedCards(page: Page) {
           width,
           height,
           opacity: Number(getComputedStyle(this).opacity),
-          imageRight: document
-            .getElementById("dashboard-grid-layout")!
-            .getBoundingClientRect().right,
+          imageRight: image.getBoundingClientRect().right,
+          captionRightGap:
+            image.getBoundingClientRect().right -
+            image.querySelector("h3 + span")!.getBoundingClientRect().right,
         });
       }
       return cloneNode.call(this, deep);
@@ -116,38 +120,42 @@ for (const startPage of [1, 2]) {
   });
 }
 
-test("should wait for a page that is still loading, on a phone", async ({
-  dashboard,
-  page,
-}) => {
-  dashboard.expectedErrors.push(/Failed to copy screenshot to clipboard/);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await dashboard.start({ stocks: ELEVEN_STOCKS });
-  await expect(dashboard.change(dashboard.card("AAPL"))).toHaveText(
-    EXPECTED_CHANGE.AAPL,
-  );
-  await page.route("**/batch-stocks-parallel", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    await route.fallback();
+for (const width of [320, 390]) {
+  test(`should wait for a page that is still loading, on a ${width}px wide phone`, async ({
+    dashboard,
+    page,
+  }) => {
+    dashboard.expectedErrors.push(/Failed to copy screenshot to clipboard/);
+    await page.setViewportSize({ width, height: 844 });
+    await dashboard.start({ stocks: ELEVEN_STOCKS });
+    await expect(dashboard.change(dashboard.card("AAPL"))).toHaveText(
+      EXPECTED_CHANGE.AAPL,
+    );
+    await page.route("**/batch-stocks-parallel", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.fallback();
+    });
+    const capturedCards = await recordCapturedCards(page);
+
+    await page.getByRole("button", { name: "Next page" }).click();
+    await page.getByRole("button", { name: /^(Copy|Download)/ }).first().click();
+    await expect(page.getByRole("status")).toHaveText(
+      /Copied to clipboard|Saved as PNG file/,
+      { timeout: CAPTURE_TIMEOUT },
+    );
+
+    const cards = (await capturedCards()).slice(0, 2);
+    expect(cards.map(({ text }) => text.match(/[+-][\d,.]+ \(.*%\)/)?.[0])).toEqual(
+      ELEVEN_STOCKS.slice(9).map((symbol) => EXPECTED_CHANGE[symbol]),
+    );
+    for (const card of cards) {
+      expect(card.opacity).toBe(1);
+      expect(card.x + card.width).toBeLessThanOrEqual(card.imageRight);
+      // Digits differ in width, so other dates need the padding as slack.
+      expect(card.captionRightGap).toBeGreaterThanOrEqual(4);
+    }
   });
-  const capturedCards = await recordCapturedCards(page);
-
-  await page.getByRole("button", { name: "Next page" }).click();
-  await page.getByRole("button", { name: /^(Copy|Download)/ }).first().click();
-  await expect(page.getByRole("status")).toHaveText(
-    /Copied to clipboard|Saved as PNG file/,
-    { timeout: CAPTURE_TIMEOUT },
-  );
-
-  const cards = (await capturedCards()).slice(0, 2);
-  expect(cards.map(({ text }) => text.match(/[+-][\d,.]+ \(.*%\)/)?.[0])).toEqual(
-    ELEVEN_STOCKS.slice(9).map((symbol) => EXPECTED_CHANGE[symbol]),
-  );
-  for (const card of cards) {
-    expect(card.opacity).toBe(1);
-    expect(card.x + card.width).toBeLessThanOrEqual(card.imageRight);
-  }
-});
+}
 
 test("should copy the image to the clipboard", async ({
   dashboard,
